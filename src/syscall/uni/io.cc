@@ -204,7 +204,7 @@ namespace cmn::syscall::uni::io
             struct lin::statx _stat;
             const i64 _status = lin::statx
             (
-                AT_FDCWD,
+                -1,
                 _path,
                 AT_SYMLINK_NOFOLLOW,
                 STATX_TYPE   |
@@ -232,7 +232,7 @@ namespace cmn::syscall::uni::io
                 .type         = Type(_stat.stx_mode & 0xF000),
 
                 .length       = s64 (_stat.stx_size         ),
-                .allocated    = s64 (_stat.stx_blksize * 512),
+                .allocated    = s64 (_stat.stx_blocks * 512 ),
 
                 .linkCount    = s64 (_stat.stx_nlink        ),
 

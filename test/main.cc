@@ -14,14 +14,14 @@ bool cwd()
         _invalid.status.code == cmn::syscall::uni::io::Cwd::SHORT_CAPACITY && _invalid.value != 0 &&
         _correct.status.code == cmn::syscall::uni::io::Cwd::SUCCESS        && _correct.value != 0;
 
-    // if (!_success)
-    // {
+    if (!_success)
+    {
         PRINT
         (
             _invalid.status.code, _invalid.value,
             _correct.status.code, _correct.value
         );
-    // }
+    }
 
     return _success;
 }

@@ -94,34 +94,48 @@ namespace cmn::syscall::lin
     {
         i64 tv_sec;    /* Seconds since the Epoch (UNIX time) */
         u32 tv_nsec;   /* Nanoseconds since tv_sec */
-   };
-    struct statx
+    };
+    struct alignas(8) statx
     {
-        u32 stx_mask;                   /* Mask of bits indicating filled fields */
-        u32 stx_blksize;                /* Block size for filesystem I/O */
-        u64 stx_attributes;             /* Extra file attribute indicators */
-        u32 stx_nlink;                  /* Number of hard links */
-        u32 stx_uid;                    /* User ID of owner */
-        u32 stx_gid;                    /* Group ID of owner */
-        u16 stx_mode;                   /* File type and mode */
-        u64 stx_ino;                    /* Inode number */
-        u64 stx_size;                   /* Total size in bytes */
-        u64 stx_blocks;                 /* Number of 512B blocks allocated */
-        u64 stx_attributes_mask;        /* Mask to show what's supported in stx_attributes */
+        u32 stx_mask;                   // 0x00
+        u32 stx_blksize;
+        u64 stx_attributes;
 
-        /* The following fields are file timestamps */
-        statx_timestamp stx_atime;      /* Last access */
-        statx_timestamp stx_btime;      /* Creation */
-        statx_timestamp stx_ctime;      /* Last status change */
-        statx_timestamp stx_mtime;      /* Last modification */
+        u32 stx_nlink;                  // 0x10
+        u32 stx_uid;
+        u32 stx_gid;
+        u16 stx_mode;
+        u16 __spare0[1];
 
-        /* If this file represents a device, then the next two fields contain the ID of the device */
-        u32 stx_rdev_major;             /* Major ID */
-        u32 stx_rdev_minor;             /* Minor ID */
+        u64 stx_ino;                    // 0x20
+        u64 stx_size;
+        u64 stx_blocks;
+        u64 stx_attributes_mask;
 
-        /* The next two fields contain the ID of the device containing the filesystem where the file resides */
-        u32 stx_dev_major;              /* Major ID */
-        u32 stx_dev_minor;              /* Minor ID */
+        statx_timestamp stx_atime;       // 0x40
+        statx_timestamp stx_btime;
+        statx_timestamp stx_ctime;
+        statx_timestamp stx_mtime;
+
+        u32 stx_rdev_major;             // 0x80
+        u32 stx_rdev_minor;
+        u32 stx_dev_major;
+        u32 stx_dev_minor;
+
+        u64 stx_mnt_id;                 // 0x90
+        u32 stx_dio_mem_align;
+        u32 stx_dio_offset_align;
+
+        u64 stx_subvol;                 // 0xA0
+        u32 stx_atomic_write_unit_min;
+        u32 stx_atomic_write_unit_max;
+
+        u32 stx_atomic_write_segments_max; // 0xB0
+        u32 stx_dio_read_offset_align;
+        u32 stx_atomic_write_unit_max_opt;
+        u32 __spare2[1];
+
+        u64 __spare3[8];                // 0xC0
     };
 
     struct __aio_sigset;
