@@ -77,21 +77,8 @@ bool query()
 
 i32 main(const i32, const c08**)
 {
-    buffer[0] = 't';
-    buffer[1] = 'e';
-    buffer[2] = 's';
-    buffer[3] = 't';
-    buffer[4] = '\n';
-    buffer[5] = '\0';
-    // cmn::syscall::mac::write(1, user_addr_t(buffer), 4);
-    // PRINT("test");
-    // dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(87), "\033[22m", "\n");
-    // dbg::print("  ", "\"test\"", ": ", ("test"), "\n");
-
-    cmn::syscall::uni::terminal::print(buffer, 5);
-
-
-    // cmn::syscall::uni::io::cwd(buffer, 1024);
+    cmn::syscall::uni::terminal::print("A\n", 2);
+    cmn::syscall::uni::io::cwd(buffer, 1024);
 
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
