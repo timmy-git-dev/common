@@ -76,7 +76,7 @@ bool query()
 i32 main(const i32, const c08**)
 {
     PRINT("A");
-    cmn::syscall::uni::io::cwd(buffer, 1024);
+    // cmn::syscall::uni::io::cwd(buffer, 1024);
 
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
