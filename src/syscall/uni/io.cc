@@ -130,37 +130,37 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
-            // // Attempt to get the string path of the cwd.
-            // i32 _fileDescriptor = i32(_status);
-            //     _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
+            // Attempt to get the string path of the cwd.
+            i32 _fileDescriptor = i32(_status);
+                _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
 
-            // // Close the fd regardless of fcntl.
-            // mac::sys_close(_fileDescriptor);
+            // Close the fd regardless of fcntl.
+            mac::sys_close(_fileDescriptor);
 
-            // _success = _status >= 0;
-            // if (!_success)
-            // {
-            //     _error = Cwd(-_status);
-            //     return { _length, _error };
-            // }
+            _success = _status >= 0;
+            if (!_success)
+            {
+                _error = Cwd(-_status);
+                return { _length, _error };
+            }
 
-            // // Find the length of the path.
-            // while (pathBuffer[_length] != '\0')
-            // {
-            //     ++_length;
-            // }
+            // Find the length of the path.
+            while (pathBuffer[_length] != '\0')
+            {
+                ++_length;
+            }
 
-            // if (_capacity < _length)
-            // {
-            //     _error = Cwd::SHORT_CAPACITY;
-            //     return { _length, _error };
-            // }
+            if (_capacity < _length)
+            {
+                _error = Cwd::SHORT_CAPACITY;
+                return { _length, _error };
+            }
 
-            // // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
-            // for (s64 _i = 0; _i < _length; ++_i)
-            // {
-            //     _outputBuffer[_i] = pathBuffer[_i];
-            // }
+            // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
+            for (s64 _i = 0; _i < _length; ++_i)
+            {
+                _outputBuffer[_i] = pathBuffer[_i];
+            }
 
         #elif CMN_SYS_OS_WIN
 
@@ -276,47 +276,47 @@ namespace cmn::syscall::uni::io
             struct stat _stat;
             i64 _status = mac::fstatat(-1, user_addr_t(pathBuffer), user_addr_t(&_stat), AT_SYMLINK_NOFOLLOW);
 
-            // bool _success = _status >= 0;
-            // if (!_success)
-            // {
-            //     _error = Query(-_status);
-            //     return { _info, _error };
-            // }
+            bool _success = _status >= 0;
+            if (!_success)
+            {
+                _error = Query(-_status);
+                return { _info, _error };
+            }
 
-            // // Set the parsed/shared info among each OS.
-            // _info = Info
-            // {
-            //     .type         = Type(_stat.st_mode & 0xF000),
+            // Set the parsed/shared info among each OS.
+            _info = Info
+            {
+                .type         = Type(_stat.st_mode & 0xF000),
 
-            //     .length       = s64 (_stat.st_size         ),
-            //     .allocated    = s64 (_stat.st_blksize      ),
+                .length       = s64 (_stat.st_size         ),
+                .allocated    = s64 (_stat.st_blksize      ),
 
-            //     .linkCount    = s64 (_stat.st_nlink        ),
+                .linkCount    = s64 (_stat.st_nlink        ),
 
-            //     .id           = u64 (_stat.st_ino          ),
-            //     .filesystemID = u64 (_stat.st_dev          ),
+                .id           = u64 (_stat.st_ino          ),
+                .filesystemID = u64 (_stat.st_dev          ),
 
-            //     .created      = Time
-            //     {
-            //         .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
-            //         .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
-            //     },
-            //     .accessed     = Time
-            //     {
-            //         .seconds     = i64(_stat.st_atimespec    .tv_sec + 62167219200),
-            //         .nanoseconds = u64(_stat.st_atimespec    .tv_nsec             ),
-            //     },
-            //     .edited       = Time
-            //     {
-            //         .seconds     = i64(_stat.st_mtimespec    .tv_sec + 62167219200),
-            //         .nanoseconds = u64(_stat.st_mtimespec    .tv_nsec             ),
-            //     },
-            //     .updated      = Time
-            //     {
-            //         .seconds     = i64(_stat.st_ctimespec    .tv_sec + 62167219200),
-            //         .nanoseconds = u64(_stat.st_ctimespec    .tv_nsec             ),
-            //     },
-            // };
+                .created      = Time
+                {
+                    .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
+                    .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
+                },
+                .accessed     = Time
+                {
+                    .seconds     = i64(_stat.st_atimespec    .tv_sec + 62167219200),
+                    .nanoseconds = u64(_stat.st_atimespec    .tv_nsec             ),
+                },
+                .edited       = Time
+                {
+                    .seconds     = i64(_stat.st_mtimespec    .tv_sec + 62167219200),
+                    .nanoseconds = u64(_stat.st_mtimespec    .tv_nsec             ),
+                },
+                .updated      = Time
+                {
+                    .seconds     = i64(_stat.st_ctimespec    .tv_sec + 62167219200),
+                    .nanoseconds = u64(_stat.st_ctimespec    .tv_nsec             ),
+                },
+            };
 
         #elif CMN_SYS_OS_WIN
 
