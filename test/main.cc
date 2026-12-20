@@ -80,6 +80,8 @@ i32 main(const i32, const c08**)
     dbg::stringify("test");
     cmn::syscall::uni::terminal::print(dbg::buffer_, 4);
 
+    dbg::stringify(u32(83));
+
     dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(83), "\033[22m", "\n");
     dbg::print("  ", "\"test\"", ": ", ("test"), "\n");
 
