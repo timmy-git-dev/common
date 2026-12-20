@@ -1,4 +1,6 @@
 #include "abi/entry.hh"
+#include "syscall/mac/call.hh"
+#include "syscall/mac/type.hh"
 #include "syscall/uni/io.hh"
 #include "dbg/print.hh"
 #include "syscall/uni/io-error.hh"
@@ -75,7 +77,14 @@ bool query()
 
 i32 main(const i32, const c08**)
 {
-    PRINT("A");
+    buffer[0] = 't';
+    buffer[1] = 'e';
+    buffer[2] = 's';
+    buffer[3] = 't';
+    buffer[4] = '\n';
+    buffer[5] = '\0';
+    cmn::syscall::mac::write(1, user_addr_t(buffer), 4);
+    // PRINT("test");
     // cmn::syscall::uni::io::cwd(buffer, 1024);
 
     // PRINT(cwd());
