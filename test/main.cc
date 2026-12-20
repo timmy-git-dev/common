@@ -1,9 +1,6 @@
 #include "abi/entry.hh"
-#include "syscall/mac/call.hh"
-#include "syscall/mac/type.hh"
-#include "syscall/uni/io.hh"
 #include "dbg/print.hh"
-#include "syscall/uni/io-error.hh"
+#include "syscall/uni/io.hh"
 
 c08 buffer[4096];
 
@@ -77,8 +74,10 @@ bool query()
 
 i32 main(const i32, const c08**)
 {
-    cmn::syscall::uni::terminal::print("A\n", 2);
-    cmn::syscall::uni::io::cwd(buffer, 1024);
+    // cmn::syscall::uni::terminal::print("A\n", 2);
+    // cmn::syscall::uni::io::cwd(buffer, 1024);
+
+    dbg::print("test");
 
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
