@@ -123,6 +123,8 @@ namespace cmn::syscall::uni::io
             c08 _cwd[]  = ".";
             i64 _status = mac::openat(AT_FDCWD, user_addr_t(_cwd), O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
 
+            PRINT("B");
+
             b08 _success = _status >= 0;
             if (!_success)
             {
@@ -134,6 +136,8 @@ namespace cmn::syscall::uni::io
             i32 _fileDescriptor = i32(_status);
                 _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
 
+            PRINT("C");
+
             // Close the fd regardless of fcntl.
             mac::sys_close(_fileDescriptor);
 
@@ -144,11 +148,15 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
+            PRINT("D");
+
             // Find the length of the path.
             while (pathBuffer[_length] != '\0')
             {
                 ++_length;
             }
+
+            PRINT("E");
 
             if (_capacity < _length)
             {
@@ -161,6 +169,8 @@ namespace cmn::syscall::uni::io
             {
                 _outputBuffer[_i] = pathBuffer[_i];
             }
+
+            PRINT("F");
 
         #elif CMN_SYS_OS_WIN
 
