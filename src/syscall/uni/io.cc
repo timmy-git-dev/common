@@ -130,37 +130,37 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
-            // Attempt to get the string path of the cwd.
-            i32 _fileDescriptor = i32(_status);
-                _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
+            // // Attempt to get the string path of the cwd.
+            // i32 _fileDescriptor = i32(_status);
+            //     _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
 
-            // Close the fd regardless of fcntl.
-            mac::sys_close(_fileDescriptor);
+            // // Close the fd regardless of fcntl.
+            // mac::sys_close(_fileDescriptor);
 
-            _success = _status >= 0;
-            if (!_success)
-            {
-                _error = Cwd(-_status);
-                return { _length, _error };
-            }
+            // _success = _status >= 0;
+            // if (!_success)
+            // {
+            //     _error = Cwd(-_status);
+            //     return { _length, _error };
+            // }
 
-            // Find the length of the path.
-            while (pathBuffer[_length] != '\0')
-            {
-                ++_length;
-            }
+            // // Find the length of the path.
+            // while (pathBuffer[_length] != '\0')
+            // {
+            //     ++_length;
+            // }
 
-            if (_capacity < _length)
-            {
-                _error = Cwd::SHORT_CAPACITY;
-                return { _length, _error };
-            }
+            // if (_capacity < _length)
+            // {
+            //     _error = Cwd::SHORT_CAPACITY;
+            //     return { _length, _error };
+            // }
 
-            // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                _outputBuffer[_i] = pathBuffer[_i];
-            }
+            // // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
+            // for (s64 _i = 0; _i < _length; ++_i)
+            // {
+            //     _outputBuffer[_i] = pathBuffer[_i];
+            // }
 
         #elif CMN_SYS_OS_WIN
 
