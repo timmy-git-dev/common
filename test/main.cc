@@ -83,6 +83,11 @@ i32 main(const i32, const c08**)
 
     cmn::syscall::uni::terminal::print(dbg::buffer_, 2);
 
+    do {
+      dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(86),
+                 "\033[22m", "\n");
+      dbg::print("  ", "\"bruh\"", ": ", ("bruh"), "\n");
+    } while (false);
     PRINT("bruh");
 
     // PRINT(cwd());
