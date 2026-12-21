@@ -241,9 +241,8 @@ namespace dbg
         {
             if constexpr (requires { stringify(_value); })
             {
-                cmn::syscall::uni::terminal::print("X", 1);
-                // const s64 _length = stringify(_value);
-                // cmn::syscall::uni::terminal::print(buffer_, _length);
+                const s64 _length = stringify(_value);
+                cmn::syscall::uni::terminal::print(buffer_, _length);
             }
         };
 
