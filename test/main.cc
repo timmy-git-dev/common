@@ -77,8 +77,7 @@ i32 main(const i32, const c08**)
     // cmn::syscall::uni::terminal::print("A\n", 2);
     // cmn::syscall::uni::io::cwd(buffer, 1024);
 
-    u32 buh = 83;
-    dbg::stringify(buh);
+    dbg::stringify(u32(83));
 
     cmn::syscall::uni::terminal::print("test\n", 5);
 
