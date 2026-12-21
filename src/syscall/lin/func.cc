@@ -12,13 +12,13 @@ namespace cmn::syscall::lin
     {
         #if CMN_SYS_ARCH_ARM64
 
-            register long x8 __asm__("x8") = _id;
-            register long x0 __asm__("x0") = _arg0;
-            register long x1 __asm__("x1") = _arg1;
-            register long x2 __asm__("x2") = _arg2;
-            register long x3 __asm__("x3") = _arg3;
-            register long x4 __asm__("x4") = _arg4;
-            register long x5 __asm__("x5") = _arg5;
+            volatile register long x8 __asm__("x8") = _id;
+            volatile register long x0 __asm__("x0") = _arg0;
+            volatile register long x1 __asm__("x1") = _arg1;
+            volatile register long x2 __asm__("x2") = _arg2;
+            volatile register long x3 __asm__("x3") = _arg3;
+            volatile register long x4 __asm__("x4") = _arg4;
+            volatile register long x5 __asm__("x5") = _arg5;
 
             asm volatile
             (
@@ -37,14 +37,16 @@ namespace cmn::syscall::lin
 
         #elif CMN_SYS_ARCH_X64
 
-            long _returnValue;
-            register long _rax __asm__("rax") = _id;
-            register long _rdi __asm__("rdi") = _arg0;
-            register long _rsi __asm__("rsi") = _arg1;
-            register long _rdx __asm__("rdx") = _arg2;
-            register long _r10 __asm__("r10") = _arg3;
-            register long _r8  __asm__("r8")  = _arg4;
-            register long _r9  __asm__("r9")  = _arg5;
+            volatile long _returnValue;
+
+            volatile register long _rax __asm__("rax") = _id;
+            volatile register long _rdi __asm__("rdi") = _arg0;
+            volatile register long _rsi __asm__("rsi") = _arg1;
+            volatile register long _rdx __asm__("rdx") = _arg2;
+            volatile register long _r10 __asm__("r10") = _arg3;
+            volatile register long _r8  __asm__("r8")  = _arg4;
+            volatile register long _r9  __asm__("r9")  = _arg5;
+
             asm volatile
             (
                 "syscall"

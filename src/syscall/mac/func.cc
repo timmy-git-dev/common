@@ -41,9 +41,9 @@ namespace cmn::syscall::mac
 
             _id |= 0x2000000;
 
-            register long r10 asm("r10") = _arg3;
-            register long r8  asm("r8")  = _arg4;
-            register long r9  asm("r9")  = _arg5;
+            volatile register long r10 asm("r10") = _arg3;
+            volatile register long r8  asm("r8")  = _arg4;
+            volatile register long r9  asm("r9")  = _arg5;
 
             asm volatile
             (
