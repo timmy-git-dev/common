@@ -29,6 +29,7 @@ $FLAGS_BOTH = @(
     "-ffunction-sections"
     "-fdata-sections"
     "-ffreestanding"
+    "-fuse-ld=lld"
 )
 
 $FLAGS_COMP = @(
