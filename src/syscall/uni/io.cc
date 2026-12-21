@@ -271,7 +271,7 @@ namespace cmn::syscall::uni::io
             pathBuffer[_length] = '\0';
 
             // Obtain the path's info struct.
-            struct stat _stat { };
+            struct stat _stat;
             i64 _status = mac::fstatat(-1, user_addr_t(pathBuffer), user_addr_t(&_stat), AT_SYMLINK_NOFOLLOW);
 
             bool _success = _status >= 0;
