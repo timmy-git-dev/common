@@ -83,6 +83,14 @@ i32 main(const i32, const c08**)
 
     cmn::syscall::uni::terminal::print(dbg::buffer_, 2);
 
+    do {
+      dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(86),
+                 "\033[22m", "\n");
+      dbg::print("  ", "83", ": ", (83), "\n");
+    } while (false);
+
+    PRINT(83);
+
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
     // therefore, it's likely that wine will not be supported for the rest of the project.
