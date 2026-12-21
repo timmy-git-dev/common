@@ -24,7 +24,7 @@ jobs:
 
           # mac.
           - name: mac-arm-clg
-            os: macos-15
+            os: macos-26
             script: build/mac.sh
             target: arm64-apple-darwin
           - name: mac-x64-clg
