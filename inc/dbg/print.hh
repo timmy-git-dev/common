@@ -235,16 +235,26 @@ namespace dbg
 
 
 
+    // template<typename... Types_>
+    // void print(const Types_&... _values)
+    // {
+    //     auto _print = [&](const auto& _value)
+    //     {
+    //         if constexpr (requires { stringify(_value); })
+    //         {
+    //             const s64 _length = stringify(_value);
+    //             cmn::syscall::uni::terminal::print(buffer_, _length);
+    //         }
+    //     };
+
+    //     (_print(_values), ...);
+    // }
     template<typename... Types_>
     void print(const Types_&... _values)
     {
-        auto _print = [&](const auto& _value)
+        auto _print = [&](const auto&)
         {
-            if constexpr (requires { stringify(_value); })
-            {
-                const s64 _length = stringify(_value);
-                cmn::syscall::uni::terminal::print(buffer_, _length);
-            }
+            cmn::syscall::uni::terminal::print("X", 1);
         };
 
         (_print(_values), ...);
