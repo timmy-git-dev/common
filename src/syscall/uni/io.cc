@@ -296,8 +296,8 @@ namespace cmn::syscall::uni::io
 
                 .created      = Time
                 {
-                    .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
-                    .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
+                    // .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
+                    // .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
                 },
                 .accessed     = Time
                 {

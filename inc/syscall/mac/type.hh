@@ -135,7 +135,8 @@ struct timespec
 	long            tv_nsec;
 };
 
-struct stat {
+struct stat
+{
 	dev_t           st_dev;         /* [XSI] ID of device containing file */
 	ino_t           st_ino;         /* [XSI] File serial number */
 	mode_t          st_mode;        /* [XSI] Mode of file (see below) */
