@@ -80,6 +80,12 @@ i32 main(const i32, const c08**)
     PRINT("bruh");
     dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(80), "\033[22m", "\n");
     dbg::print("  ", "\"bruh\"", ": ", ("bruh"), "\n");
+    cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::uni::terminal::print("X", 1);
 
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
