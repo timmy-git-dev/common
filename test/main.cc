@@ -74,23 +74,10 @@ bool query()
 
 i32 main(const i32, const c08**)
 {
-    // cmn::syscall::uni::terminal::print("A\n", 2);
-    // cmn::syscall::uni::io::cwd(buffer, 1024);
-
-    PRINT("bruh");
-    dbg::print("\033[1m", "/home/timmy/code/common/test/main.cc", ":", u32(80), "\033[22m", "\n");
-    dbg::print("  ", "\"bruh\"", ": ", ("bruh"), "\n");
-    cmn::syscall::uni::terminal::print("X", 1);
-    cmn::syscall::uni::terminal::print("Y", 1);
-    cmn::syscall::uni::terminal::print("X", 1);
-    cmn::syscall::uni::terminal::print("X", 1);
-    cmn::syscall::uni::terminal::print("Z", 1);
-    cmn::syscall::uni::terminal::print("Z", 1);
-
-    // PRINT(cwd());
+    PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
     // therefore, it's likely that wine will not be supported for the rest of the project.
-    // PRINT(query()); // TODO: Returned type seems broken, file/directory is same.
+    PRINT(query()); // TODO: Returned type seems broken, file/directory is same.
 
     return 0;
 }
