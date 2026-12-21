@@ -58,7 +58,8 @@ for PATH_SRC_CC in $PATHS_CC; do
     PATH_OBJ_O="$PATH_OBJ${PATH_REL_CC%.cc}.o"
     PATH_SUB_OBJ="${PATH_OBJ_O%/*}"
 
-    echo "  Compiling $PATH_REL_CC..."
+    PATH_REL_PWD="${PATH_SRC_CC#$PATH_PWD}"
+    echo "  Compiling ${PATH_REL_PWD#/}..."
 
     mkdir -p "$PATH_SUB_OBJ"
 
@@ -70,7 +71,8 @@ for PATH_TST_CC in $PATHS_CC; do
     PATH_OBJ_O="$PATH_OBJ${PATH_REL_CC%.cc}.o"
     PATH_SUB_OBJ="${PATH_OBJ_O%/*}"
 
-    echo "  Compiling $PATH_REL_CC..."
+    PATH_REL_PWD="${PATH_TST_CC#$PATH_PWD}"
+    echo "  Compiling ${PATH_REL_PWD#/}..."
 
     mkdir -p "$PATH_SUB_OBJ"
 

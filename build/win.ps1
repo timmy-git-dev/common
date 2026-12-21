@@ -83,6 +83,7 @@ CompileFlags:
 
 function CompileDir {
     param(
+        [string]$PWD,
         [string]$DIR
     )
 
@@ -92,7 +93,9 @@ function CompileDir {
         $REL = $CC.Substring($DIR.Length).TrimStart("\","/")
         $OBJ_PATH = Join-Path $OBJ ($REL -replace "\.cc$", ".o")
 
-        Write-Host "  Compiling $REL..."
+        $PWD_REL = $CC.Substring($PWD.Length).TrimStart("\", "/")
+
+        Write-Host "  Compiling $PWD_REL..."
 
         New-Item -ItemType Directory -Force -Path (Split-Path $OBJ_PATH) | Out-Null
 
@@ -114,8 +117,8 @@ function CompileDir {
 
 Write-Host "Compiling..."
 
-CompileDir $SRC
-CompileDir $TST
+CompileDir $ROOT $SRC
+CompileDir $ROOT $TST
 
 
 Write-Host "Linking project..."
