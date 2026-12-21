@@ -155,4 +155,4 @@ struct stat64
     __uint32_t st_gen;           /* file generation number */
     __int32_t  st_lspare;        /* RESERVED: DO NOT USE! */
     __int64_t  st_qspare[2];     /* RESERVED: DO NOT USE! */
-}
+};
