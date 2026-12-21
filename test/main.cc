@@ -1,5 +1,7 @@
 #include "abi/entry.hh"
 #include "dbg/print.hh"
+#include "syscall/mac/call.hh"
+#include "syscall/mac/type.hh"
 #include "syscall/uni/io.hh"
 
 c08 buffer[4096];
@@ -86,6 +88,10 @@ i32 main(const i32, const c08**)
     cmn::syscall::uni::terminal::print("X", 1);
     cmn::syscall::uni::terminal::print("X", 1);
     cmn::syscall::uni::terminal::print("X", 1);
+    cmn::syscall::mac::write(1, user_addr_t("Z"), 1);
+    cmn::syscall::mac::write(1, user_addr_t("Z"), 1);
+    cmn::syscall::mac::write(1, user_addr_t("Z"), 1);
+    cmn::syscall::mac::write(1, user_addr_t("Z"), 1);
 
     // PRINT(cwd());
     // Note that `query` will not work with wine because it doesn't implement quite a few NT functions,
