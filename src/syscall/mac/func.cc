@@ -11,13 +11,13 @@ namespace cmn::syscall::mac
     {
         #if CMN_SYS_ARCH_ARM64
 
-            register long x16 __asm__("x16") = _id;
-            register long x0  __asm__("x0" ) = _arg0;
-            register long x1  __asm__("x1" ) = _arg1;
-            register long x2  __asm__("x2" ) = _arg2;
-            register long x3  __asm__("x3" ) = _arg3;
-            register long x4  __asm__("x4" ) = _arg4;
-            register long x5  __asm__("x5" ) = _arg5;
+            volatile register long x16 __asm__("x16") = _id;
+            volatile register long x0  __asm__("x0" ) = _arg0;
+            volatile register long x1  __asm__("x1" ) = _arg1;
+            volatile register long x2  __asm__("x2" ) = _arg2;
+            volatile register long x3  __asm__("x3" ) = _arg3;
+            volatile register long x4  __asm__("x4" ) = _arg4;
+            volatile register long x5  __asm__("x5" ) = _arg5;
 
             asm volatile
             (
