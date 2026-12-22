@@ -3,7 +3,7 @@
 
 namespace cmn::syscall::util::utf
 {
-    error::Result<u32, Utf> str8_to_code(const c08 * _utf8 , s64 &_index)
+    error::Result<u32, Utf> str8_to_code(const c08 * _utf8 , s64 & _index)
     {
         u32 _code;
         u32 _char = _utf8[_index];
@@ -21,7 +21,7 @@ namespace cmn::syscall::util::utf
 
         return error::Result<u32, Utf>(_code, Utf::NONE);
     }
-    error::Result<u32, Utf> str16_to_code(const c16 * _utf16, s64 &_index)
+    error::Result<u32, Utf> str16_to_code(const c16 * _utf16, s64 & _index)
     {
         u32 _char = _utf16[_index++];
         u32 _code = _char;
@@ -43,7 +43,7 @@ namespace cmn::syscall::util::utf
         return error::Result<u32, Utf>(_code, Utf::NONE);
     }
 
-    void code_to_str8(const u32 _code, c08 * _utf8, s64 &_index)
+    void code_to_str8(const u32 _code, c08 * _utf8, s64 & _index)
     {
         if (_code <= 0x7F)
         {
@@ -68,7 +68,7 @@ namespace cmn::syscall::util::utf
             _utf8[_index++] = c08(0b10000000 |  (_code & 0x3F));
         }
     }
-    void code_to_str16(const u32 _code, c16 * _utf16, s64 &_index)
+    void code_to_str16(const u32 _code, c16 * _utf16, s64 & _index)
     {
         if (_code > 0b1111111111111111)
         {
