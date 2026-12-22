@@ -7,7 +7,7 @@
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/errno.hh"
 #elif CMN_SYS_OS_WIN
-
+    #include "syscall/win/errno.hh"
 #endif
 
 namespace cmn::syscall::uni::io
@@ -18,7 +18,7 @@ namespace cmn::syscall::uni::io
         SUCCESS = 0,
         /// The specified `_capacity` was < the length of the cwd.
         /// The length of the cwd is returned and `_outputBuffer` is untouched.
-        SHORT_CAPACITY = 1,
+        SHORT_CAPACITY = 999,
 
         /// For all os-specific errors below, the returned length is 0 and `_outputBuffer` is untouched, unless specified otherwise.
 
@@ -48,14 +48,7 @@ namespace cmn::syscall::uni::io
             /// Error does not occur on linux.
             SEAL_BLOCKED                = -1,
 
-            /// The internal capacity specified was zero, and the internal buffer was null.
-            ZERO_INTERNAL_SIZE          = EINVAL,
-            /// The internal buffer was invalid and likely null.
-            INVALID_INTERNAL_ADDRESS    = EFAULT,
-            /// The internal specified was not large enough to store the cwd path.
-            SHORT_INTERNAL_CAPACITY     = ERANGE,
-
-        #elif CMN_SYS_OS_MAC // AT_FDCWD + O_RDONLY | O_DIRECTORY | O_CLOEXEC
+        #elif CMN_SYS_OS_MAC
 
             /// Permission to read or search a component of the cwd path was denied.
             PERMISSION_DENIED           = EACCES,
@@ -77,21 +70,35 @@ namespace cmn::syscall::uni::io
             /// The cwd doesn't point to a directory.
             NOT_A_DIRECTORY             = ENOTDIR,
             /// The cwd points to an invalid device-special file.
-            INVALID_DEVICE              = ENXIO,       // The file is a device special file and no corresponding device exists.
+            INVALID_DEVICE              = ENXIO,
             /// A file-seal prevented opening the cwd.
-            SEAL_BLOCKED                = EPERM,       // The operation was prevented by a file seal; see fcntl(2).
-
-
-            /// One of the inputs or flags passed were invalid.
-            INVALID_INTERNAL_INPUT      = EINVAL,
-            /// The internal buffer passed was outside of process memory.
-            INVALID_INTERNAL_ADDRESS    = EFAULT,
-            /// The opened cwd was not valid.
-            INVALID_INTERNAL_HANDLE     = EBADF,
+            SEAL_BLOCKED                = EPERM,
 
         #elif CMN_SYS_OS_WIN
 
-            /// ...
+            /// Error does not occur on windows.
+            PERMISSION_DENIED           = -1,
+            /// Error does not occur on windows.
+            UNLINKED_CWD                = -1,
+            /// Error does not occur on windows.
+            OUT_OF_MEMORY               = -1,
+            /// Error does not occur on windows.
+            LONG_CWD                    = -1,
+
+            /// Error does not occur on windows.
+            INTERRUPTED                 = -1,
+            /// Error does not occur on windows.
+            SYMLINK_LIMIT               = -1,
+            /// Error does not occur on windows.
+            MAX_OPEN_PROCESS_HANDLES    = -1,
+            /// Error does not occur on windows.
+            MAX_OPEN_SYSTEM_HANDLES     = -1,
+            /// Error does not occur on windows.
+            NOT_A_DIRECTORY             = -1,
+            /// Error does not occur on windows.
+            INVALID_DEVICE              = -1,
+            /// Error does not occur on windows.
+            SEAL_BLOCKED                = -1,
 
         #endif
     };

@@ -1,19 +1,13 @@
-#include "error/result.hh"
 #include "syscall/uni/io.hh"
-#include "syscall/uni/io-error.hh"
-#include "sys/platform/os.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
-    #include "syscall/lin/type.hh"
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/call.hh"
-    #include "syscall/mac/type.hh"
 #elif CMN_SYS_OS_WIN
     #include "syscall/util/path.hh"
     #include "syscall/win/call.hh"
     #include "syscall/win/func.hh"
-    #include "syscall/win/type.hh"
 #endif
 
 // TODO: Cleanup and make non-defines or something? And put into separate "flags" files for each OS.

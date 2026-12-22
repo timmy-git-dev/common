@@ -1,6 +1,6 @@
 #pragma once
 
-namespace cmn::syscall::mac
+namespace cmn::syscall::lin
 {
     // #define AT_FDCWD -2
 

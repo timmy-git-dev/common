@@ -1,7 +1,7 @@
 #pragma once
 #include "sys/platform/arch.hh"
 
-namespace cmn::sys::syscall
+namespace cmn::syscall::lin
 {
     #if CMN_SYS_ARCH_ARM64
         #define ACCEPT                   202
