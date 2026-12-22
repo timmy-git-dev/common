@@ -37,7 +37,7 @@ namespace cmn::syscall::uni::mem
 {
     error::Result<void *, Memory> allocate(const s64 _length)
     {
-        void *_address = nullptr;
+        void * _address = nullptr;
         Memory _error;
 
         #if CMN_SYS_OS_LIN
@@ -62,7 +62,7 @@ namespace cmn::syscall::uni::mem
 
         return error::Result<void *, Memory>(_address, _error);
     }
-    error::Result<void, Memory> free(void *_memory, s64 _length)
+    error::Result<void, Memory> free(void * _memory, s64 _length)
     {
         Memory _error;
 

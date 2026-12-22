@@ -23,13 +23,13 @@ namespace cmn::syscall::lin
     {
         u32 version;
         i32 pid;
-    } *cap_user_header_t;
+    } * cap_user_header_t;
     typedef struct __user_cap_data_struct
     {
         u32 effective;
         u32 permitted;
         u32 inheritable;
-    } *cap_user_data_t;
+    } * cap_user_data_t;
 
     enum landlock_rule_type
     {

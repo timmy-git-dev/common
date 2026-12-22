@@ -177,7 +177,7 @@ namespace cmn::syscall::uni::io
 
         return { _length, _error };
     }
-    cmn::error::Result<Info, Query> query(const c08 *_path, const s64 _length)
+    cmn::error::Result<Info, Query> query(const c08 * _path, const s64 _length)
     {
         Info  _info;
         Query _error = Query::SUCCESS;

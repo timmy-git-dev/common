@@ -18,7 +18,7 @@ namespace cmn::syscall::util::path
         /// TODO: Likely want posix/windows functionality to be near identical, therefore, likely need to add additional to_native functions with 4KiB path buffer /:
 
         /// "/dir_a/dir_b" + "dir_c/file.d" -> "/dir_a/dir_b/dir_c/file.d"
-        s64 from_native_relative(const c08 *_exposedPath, const s64 _exposedPathLength, const c08 *_nativePath, const s64 _nativePathLength, c08 *_output)
+        s64 from_native_relative(const c08 * _exposedPath, const s64 _exposedPathLength, const c08 * _nativePath, const s64 _nativePathLength, c08 * _output)
         {
             s64 _outputIndex = 0;
 
@@ -39,7 +39,7 @@ namespace cmn::syscall::util::path
             return _outputIndex;
         }
         /// N/A + "/dir_c/file.d" -> "/dir_c/file.d"
-        s64 from_native_absolute(const c08 *_nativePath, const s64 _nativePathLength, c08 *_output)
+        s64 from_native_absolute(const c08 * _nativePath, const s64 _nativePathLength, c08 * _output)
         {
             s64 _outputIndex = 0;
 
@@ -61,7 +61,7 @@ namespace cmn::syscall::util::path
         static u32 componentBuffer [MAX_PATH_SIZE];
 
         /// "/C:/dir_a/dir_b/../file.c" -> "\??\C:\dir_a\file.c"
-        UNICODE_STRING to_native(const c08 *_exposedPath, const s64 _exposedPathLength)
+        UNICODE_STRING to_native(const c08 * _exposedPath, const s64 _exposedPathLength)
         {
             s64 _utfCharacterCount = 0;
             s64 _skip = 0;
@@ -190,7 +190,7 @@ namespace cmn::syscall::util::path
             };
         }
         /// "/C:/dir_a/dir_b" + "\dir_c\file.d" -> "/C:/dir_c/file.d"
-        s64 from_native_rooted_drive(const c08 *_exposedPath, const s64 _exposedPathLength, const UNICODE_STRING _nativePath, c08 *_output)
+        s64 from_native_rooted_drive(const c08 * _exposedPath, const s64 _exposedPathLength, const UNICODE_STRING _nativePath, c08 * _output)
         {
             // Add the first component from _exposedPath (typically drive 'A-Z + ':') to _output, excluding the first leading '/' separator.
             // Note that if the exposed path is empty, a single '/' separator, or just a drive without an
@@ -251,7 +251,7 @@ namespace cmn::syscall::util::path
             return _outputIndex;
         }
         /// "/C:/dir_a/dir_b" + "dir_c\file.d" -> "/C:/dir_a/dir_b/dir_c/file.d"
-        s64 from_native_relative(const c08 *_exposedPath, const s64 _exposedPathLength, const UNICODE_STRING _nativePath, c08 *_output)
+        s64 from_native_relative(const c08 * _exposedPath, const s64 _exposedPathLength, const UNICODE_STRING _nativePath, c08 * _output)
         {
             s64 _outputIndex = 0;
             s64 _exposedPathIndex = 0;
@@ -301,7 +301,7 @@ namespace cmn::syscall::util::path
             return _outputIndex;
         }
         /// N/A + "C:/dir_c/file.d" -> "/C:/dir_c/file.d"
-        s64 from_native_absolute(const UNICODE_STRING _nativePath, c08 *_output)
+        s64 from_native_absolute(const UNICODE_STRING _nativePath, c08 * _output)
         {
             s64 _outputIndex = 0;
              // Insert a '/' separator at the beginning.

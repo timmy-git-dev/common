@@ -1,5 +1,4 @@
 #include "sys/platform/os.hh"
-#include "syscall/win/type.hh"
 
 #if CMN_SYS_OS_WIN
 
@@ -9,10 +8,10 @@
 namespace cmn::syscall::win_
 {
     /// Obtains the PEB from a segment register or TEB.
-    PEB *resolve_peb()
+    PEB * resolve_peb()
     {
         #if CMN_SYS_ARCH_X64
-        PEB *_peb;
+        PEB * _peb;
         asm volatile
         (
             "mov %%gs:0x60, %0"
@@ -32,13 +31,13 @@ namespace cmn::syscall::win_
     };
 
     /// Obtains an existing library from the PEB.
-    LibraryExport resolve_library(const c08 *_libraryName, const s64 _libraryLength)
+    LibraryExport resolve_library(const c08 * _libraryName, const s64 _libraryLength)
     {
-        const LIST_ENTRY *_head = &peb->Ldr->InLoadOrderModuleList;
+        const LIST_ENTRY * _head = &peb->Ldr->InLoadOrderModuleList;
         for (const LIST_ENTRY* _entry = _head->Flink; _entry != _head; _entry = _entry->Flink)
         {
-            const LDR_DATA_TABLE_ENTRY *_entryLib    = reinterpret_cast<const LDR_DATA_TABLE_ENTRY*>(_entry);
-            const c16                  *_entryName   = _entryLib->BaseDllName.Buffer;
+            const LDR_DATA_TABLE_ENTRY * _entryLib    = reinterpret_cast<const LDR_DATA_TABLE_ENTRY*>(_entry);
+            const c16                  * _entryName   = _entryLib->BaseDllName.Buffer;
             const s64                   _entryLength = _entryLib->BaseDllName.Length / 2;
 
             if (_entryLength != _libraryLength)
@@ -58,8 +57,8 @@ namespace cmn::syscall::win_
 
             if (_equal)
             {
-                void                   *_ptr       = _entryLib->DllBase;
-                IMAGE_EXPORT_DIRECTORY *_directory = (IMAGE_EXPORT_DIRECTORY*)((u08*)_ptr + ((IMAGE_NT_HEADERS64*)((u08*)_ptr + ((IMAGE_DOS_HEADER*)_ptr)->e_lfanew))->OptionalHeader.DataDirectory[0].VirtualAddress);
+                void                   * _ptr       = _entryLib->DllBase;
+                IMAGE_EXPORT_DIRECTORY * _directory = (IMAGE_EXPORT_DIRECTORY*)((u08*)_ptr + ((IMAGE_NT_HEADERS64*)((u08*)_ptr + ((IMAGE_DOS_HEADER*)_ptr)->e_lfanew))->OptionalHeader.DataDirectory[0].VirtualAddress);
 
                 return LibraryExport
                 {
@@ -77,7 +76,7 @@ namespace cmn::syscall::win_
         return { };
     };
 
-    PEB           *peb   = nullptr;
+    PEB           * peb   = nullptr;
     LibraryExport  ntdll = { };
 
 

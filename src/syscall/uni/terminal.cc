@@ -16,7 +16,7 @@ namespace cmn::syscall::uni::terminal
         PRTL_USER_PROCESS_PARAMETERS processParameters;
     #endif
 
-    void print(const char *_output, const s64 _length)
+    void print(const char * _output, const s64 _length)
     {
         #if CMN_SYS_OS_LIN
             cmn::syscall::lin::write(1, _output, _length);

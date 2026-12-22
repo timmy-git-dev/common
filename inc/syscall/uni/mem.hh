@@ -11,5 +11,5 @@ namespace cmn::syscall::uni::mem
     };
 
     error::Result<void *, Memory> allocate(const s64 _length);
-    error::Result<void  , Memory> free    (void *_memory, s64 _length);
+    error::Result<void  , Memory> free    (void * _memory, s64 _length);
 }

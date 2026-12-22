@@ -257,7 +257,7 @@ enum _PARTITION_INFORMATION_CLASS { };
 using PARTITION_INFORMATION_CLASS = enum _PARTITION_INFORMATION_CLASS;
 using PULONG_PTR = unsigned long long *;
 using LPVOID = void *;
-using PENCLAVE_ROUTINE = void *(*)(void *);
+using PENCLAVE_ROUTINE = void * (*)(void *);
 enum _OBJECT_INFORMATION_CLASS { };
 using OBJECT_INFORMATION_CLASS = enum _OBJECT_INFORMATION_CLASS;
 enum _WAIT_TYPE { };
@@ -401,7 +401,7 @@ typedef struct _FILETIME
 {
   DWORD dwLowDateTime;
   DWORD dwHighDateTime;
-} FILETIME, *PFILETIME, *LPFILETIME;
+} FILETIME, * PFILETIME, * LPFILETIME;
 struct FILE_BASIC_INFORMATION
 {
     FILETIME CreationTime;
@@ -414,7 +414,7 @@ using PFILE_BASIC_INFORMATION = struct FILE_BASIC_INFORMATION *;
 typedef unsigned char BYTE;
 typedef struct _FILE_ID_128 {
   BYTE Identifier[16];
-} FILE_ID_128, *PFILE_ID_128;
+} FILE_ID_128, * PFILE_ID_128;
 struct FILE_STAT_BASIC_INFORMATION {
   LARGE_INTEGER FileId;
   LARGE_INTEGER CreationTime;
@@ -675,14 +675,14 @@ typedef struct _CURDIR
 {
     UNICODE_STRING DosPath;
     HANDLE Handle;
-} CURDIR, *PCURDIR;
+} CURDIR, * PCURDIR;
 
 typedef struct _STRING
 {
     USHORT Length;
     USHORT MaximumLength;
     PCHAR Buffer;
-} STRING, *PSTRING, ANSI_STRING, *PANSI_STRING, OEM_STRING, *POEM_STRING;
+} STRING, * PSTRING, ANSI_STRING, * PANSI_STRING, OEM_STRING, * POEM_STRING;
 
 typedef struct _RTL_DRIVE_LETTER_CURDIR
 {
@@ -690,7 +690,7 @@ typedef struct _RTL_DRIVE_LETTER_CURDIR
     USHORT Length;
     ULONG TimeStamp;
     STRING DosPath;
-} RTL_DRIVE_LETTER_CURDIR, *PRTL_DRIVE_LETTER_CURDIR;
+} RTL_DRIVE_LETTER_CURDIR, * PRTL_DRIVE_LETTER_CURDIR;
 
 #define RTL_MAX_DRIVE_LETTERS 32
 typedef struct _RTL_USER_PROCESS_PARAMETERS
@@ -742,7 +742,7 @@ typedef struct _RTL_USER_PROCESS_PARAMETERS
     ULONG DefaultThreadpoolThreadMaximum; // 20H1
     ULONG HeapMemoryTypeMask; // WIN11 22H2
     PVOID AttributeList;
-} RTL_USER_PROCESS_PARAMETERS, *PRTL_USER_PROCESS_PARAMETERS;
+} RTL_USER_PROCESS_PARAMETERS, * PRTL_USER_PROCESS_PARAMETERS;
 struct PEB
 {
     unsigned char Reserved1[2];
@@ -759,14 +759,14 @@ struct PEB
 typedef struct _IO_STATUS_BLOCK {
     union {
         NTSTATUS Status;
-        void *Pointer;
+        void * Pointer;
     };
     unsigned long long Information;
 } IO_STATUS_BLOCK;
 
 struct TEB {
     PVOID Reserved1[12];
-    PEB  *ProcessEnvironmentBlock;
+    PEB  * ProcessEnvironmentBlock;
     PVOID Reserved2[399];
     BYTE  Reserved3[1952];
     PVOID TlsSlots[64];

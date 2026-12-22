@@ -101,11 +101,11 @@ using sae_connid_t = __uint32_t;
 using guardid_t = __uint64_t;
 union semun {
     int             val;            /* value for SETVAL */
-    struct semid_ds *buf;           /* buffer for IPC_STAT & IPC_SET */
-    unsigned short  *array;         /* array for GETALL & SETALL */
+    struct semid_ds * buf;           /* buffer for IPC_STAT & IPC_SET */
+    unsigned short  * array;         /* array for GETALL & SETALL */
 };
 typedef union semun semun_t;
-typedef struct semid_ds *semun_t_buf;
+typedef struct semid_ds * semun_t_buf;
 
 typedef __int64_t     blkcnt_t;      /* total blocks */
 typedef __int32_t     blksize_t;     /* preferred block size */
