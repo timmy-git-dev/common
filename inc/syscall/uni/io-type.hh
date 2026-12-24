@@ -15,7 +15,7 @@ namespace cmn::syscall::uni::io
     // TODO: Maybe change this to a struct or something? Or maybe put usings in more places, not sure what kind of practice I should use yet.
     using Handle = s64;
 
-    // TODO: Note that windows has a LOT of missing/unsupported types, and I don't really want to include any types that aren't supported between machines (or at least similar).
+    // TODO: Windows has a LOT of missing/unsupported types, and I don't really want to include any types that aren't supported between machines (or at least similar).
     //       However, windows does support most of them, just harder to find their type and I'm too lazy rn.
     enum class Type
     {
@@ -130,5 +130,39 @@ namespace cmn::syscall::uni::io
         Time    edited;
         /// The most recent time at which the object's metadata was changed.
         Time    updated;
+    };
+
+    /// Permission bits for file-system handles.
+    enum PERMISSION : u08
+    {
+        /// The object cannot be read, written, nor executed.
+        NONE    = 0,
+
+        /// The object can be read from.
+        READ    = 1 << 0,
+        /// The object can be written to.
+        WRITE   = 1 << 1,
+        /// The object can be executed.
+        EXECUTE = 1 << 2,
+
+        /// Combined READ and WRITE bits.
+        READ_WRITE         = READ  | WRITE,
+        /// Combined READ and EXECUTE bits.
+        READ_EXECUTE       = READ  |         EXECUTE,
+        /// Combined WRITE and EXECUTE bits.
+        WRITE_EXECUTE      =         WRITE | EXECUTE,
+        /// Combined READ, WRITE and EXECUTE bits.
+        READ_WRITE_EXECUTE = READ  | WRITE | EXECUTE,
+    };
+
+    /// Permission bits for invidual users on file-system handles.
+    struct Permissions
+    {
+        /// The permission bits of the current-user/owner of the handle.
+        PERMISSION owner;
+        /// The permission bits of the object's owning group.
+        PERMISSION group;
+        /// The permission bits of all other users for the object.
+        PERMISSION others;
     };
 }

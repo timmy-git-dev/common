@@ -5,7 +5,7 @@
 namespace cmn::syscall::lin
 {
     using aio_context_t = u64;
-    using mode_t        = u08;
+    using mode_t        = u32;
     using off_t         = i64;
     using pid_t         = i32;
     using key_t         = i32;

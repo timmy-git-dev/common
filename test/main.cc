@@ -1,5 +1,6 @@
 #include "abi/entry.hh"
 #include "dbg/print.hh"
+#include "syscall/uni/io-type.hh"
 #include "syscall/uni/io.hh"
 
 c08 buffer[4096];
@@ -76,6 +77,27 @@ i32 main(const i32, const c08**)
 {
     PRINT(cwd());
     PRINT(query());
+
+    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _result = cmn::syscall::uni::io::cwd(buffer, 1024);
+    s64 _length = _result.value;
+    buffer[_length++] = '/';
+    buffer[_length++] = 't';
+    buffer[_length++] = 'e';
+    buffer[_length++] = 's';
+    buffer[_length++] = 't';
+    buffer[_length++] = '.';
+    buffer[_length++] = 't';
+    buffer[_length++] = 'x';
+    buffer[_length++] = 't';
+
+    cmn::syscall::uni::io::Permissions _perms
+    {
+        .owner  = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE,
+        .group  = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE,
+        .others = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE
+    };
+
+    cmn::syscall::uni::io::file::create(buffer, _length, _perms);
 
     return 0;
 }

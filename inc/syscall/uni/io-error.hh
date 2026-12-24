@@ -104,6 +104,7 @@ namespace cmn::syscall::uni::io
     };
     enum class Query : error::Code
     {
+        ///
         SUCCESS = 0,
 
         #if CMN_SYS_OS_LIN
@@ -119,7 +120,9 @@ namespace cmn::syscall::uni::io
     {
         enum class Create : error::Code
         {
-            NONE = 0,
+            ///
+            SUCCESS = 0,
+
             #if CMN_SYS_OS_LIN
                 PERMISSION_DENIED       = EACCES,
                 QUOTA_EXHAUSTED         = EDQUOT,

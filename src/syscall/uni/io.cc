@@ -1,7 +1,11 @@
 #include "syscall/uni/io.hh"
+#include "syscall/lin/type.hh"
+#include "syscall/uni/io-error.hh"
+#include "syscall/uni/io-type.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
+    #include "syscall/lin/flag.hh"
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/call.hh"
 #elif CMN_SYS_OS_WIN
@@ -10,43 +14,8 @@
     #include "syscall/win/func.hh"
 #endif
 
-// TODO: Cleanup and make non-defines or something? And put into separate "flags" files for each OS.
-#if CMN_SYS_OS_LIN
-
-    #define AT_FDCWD -100
-
-    #define O_RDONLY 0
-    #define O_WRONLY 1
-    #define O_RDWR   2
-
-    #define O_CREAT  0100
-    #define O_EXCL   0200
-    #define O_TRUNC  01000
-    #define O_APPEND 02000
-
-    #define AT_SYMLINK_NOFOLLOW 0x100
-
-    #define STATX_TYPE   0x0001
-    #define STATX_SIZE   0x0200
-    #define STATX_BLOCKS 0x0400
-    #define STATX_NLINK  0x0004
-    #define STATX_INO    0x0100
-    #define STATX_BTIME  0x0800
-    #define STATX_ATIME  0x0020
-    #define STATX_MTIME  0x0040
-    #define STATX_CTIME  0x0080
-
-    #define S_IFMT     0170000  // type of file
-
-    #define S_IFSOCK   0140000  // socket
-    #define S_IFLNK    0120000  // symbolic link
-    #define S_IFREG    0100000  // regular file
-    #define S_IFBLK    0060000  // block device
-    #define S_IFDIR    0040000  // directory
-    #define S_IFCHR    0020000  // character device
-    #define S_IFIFO    0010000  // FIFO
-
-#elif CMN_SYS_OS_MAC
+// TODO: Cleanup & put into separate "flag" files for each OS.
+#if CMN_SYS_OS_MAC
 
     #define F_GETPATH 50
 
@@ -374,6 +343,109 @@ namespace cmn::syscall::uni::io
 
         return { _info, _error };
     }
-    /// Obtains information on a given filesystem-object.
-    cmn::error::Result<Info, Query> query(const Handle _object); // TODO: Add info for query.
+
+    namespace file
+    {
+        /// Creates and opens a file at a given path, and returns the handle.
+        /// Overwrites the file if one already exists.
+        /// Upon error, a null handle is returned.
+        cmn::error::Result<Handle, Create> create(const c08 * _path, const s64 _length, const Permissions _permissions)
+        {
+            Handle _handle = 0;
+            Create _error  = Create::SUCCESS;
+
+            #if CMN_SYS_OS_LIN
+
+                // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
+                // Convert the path to a posix-based path with a null-terminator.
+                for (s64 _i = 0; _i < _length; ++_i)
+                {
+                    pathBuffer[_i] = _path[_i];
+                }
+                pathBuffer[_length] = '\0';
+
+                // Convert the permissions to a proper posix permissions value.
+                lin::mode_t _mode =
+                    (static_cast<lin::mode_t>(_permissions.owner ) << 6) |
+                    (static_cast<lin::mode_t>(_permissions.group ) << 3) |
+                     static_cast<lin::mode_t>(_permissions.others);
+
+                // Create the file within the given permissions.
+                i64 _status = lin::openat(-1, pathBuffer, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
+
+                b08 _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Create(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _status;
+
+            #elif CMN_SYS_OS_MAC
+
+                // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
+                // Convert the path to a posix-based path with a null-terminator.
+                for (s64 _i = 0; _i < _length; ++_i)
+                {
+                    pathBuffer[_i] = _path[_i];
+                }
+                pathBuffer[_length] = '\0';
+
+                // Convert the permissions to a proper posix permissions value.
+                lin::mode_t _mode =
+                    (static_cast<lin::mode_t>(_permissions.owner ) << 6) |
+                    (static_cast<lin::mode_t>(_permissions.group ) << 3) |
+                     static_cast<lin::mode_t>(_permissions.others);
+
+                // Create the file within the given permissions.
+                i64 _status = mac::openat(-1, pathBuffer, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
+
+                b08 _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Create(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _status;
+
+            #elif CMN_SYS_OS_WIN
+
+            #endif
+
+            return { _handle, _error };
+        }
+        /// Removes a file at a given path.
+        cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
+        /// Opens a file at a given path, and returns the handle.
+        /// Upon error, a null handle is returned.
+        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
+        /// Closes a file from a given handle.
+        cmn::error::Result<void  , Close  > close  (const Handle _file);
+
+        /// Copies up to a specified amount of bytes from the _file starting from _offset, and returns the amount of copied bytes.
+        /// Upon error, a length of 0 is returned and _outputBuffer is untouched.
+        cmn::error::Result<s64   , Read   > read   (const Handle _file, c08 * _outputBuffer, const s64 _capacity, const s64 _offset);
+        /// Writes a specified amount of bytes into the _file starting from _offset.
+        /// Upon error, will the file be guaranteed not written to on each OS?
+        cmn::error::Result<void  , Write  > write  (const Handle _file, const c08 * _inputBuffer, const s64 _length, const s64 _offset);
+    }
+    namespace dir
+    {
+        /// Creates and opens a directory at a given path, and returns the handle.
+        /// Overwrites the directory if one already exists.
+        /// Upon error, a null handle is returned.
+        cmn::error::Result<Handle, Create > create (const c08 * _path, const s64 _length);
+        /// Removes a directory at a given path.
+        cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
+        /// Opens a directory at a given path, and returns the handle.
+        /// Upon error, a null handle is returned.
+        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
+        /// Closes a directory from a given handle.
+        cmn::error::Result<void  , Close  > close  (const Handle _file);
+
+        /// TODO: Unsure about how to do this yet, implement when decided lol.
+        cmn::error::Result<s64   , Entries> entries();
+    }
 }

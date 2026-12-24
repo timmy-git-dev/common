@@ -17,7 +17,7 @@ namespace cmn::syscall::uni::io
         /// Creates and opens a file at a given path, and returns the handle.
         /// Overwrites the file if one already exists.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Create > create (const c08 * _path, const s64 _length);
+        cmn::error::Result<Handle, Create > create (const c08 * _path, const s64 _length, const Permissions _permissions);
         /// Removes a file at a given path.
         cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
         /// Opens a file at a given path, and returns the handle.
