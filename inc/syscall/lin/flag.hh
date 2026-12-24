@@ -1,5 +1,4 @@
 #pragma once
-
 namespace cmn::syscall::lin
 {
     #define PROT_READ               0x1
@@ -9,7 +8,6 @@ namespace cmn::syscall::lin
     #define PROT_NONE               0x0
     #define PROT_GROWSDOWN          0x01000000
     #define PROT_GROWSUP            0x02000000
-
     #define MAP_FILE                0
     #define MAP_TYPE                0x0f
     #define MAP_SHARED              0x01
@@ -29,13 +27,10 @@ namespace cmn::syscall::lin
     #define MAP_SYNC                0x80000
     #define MAP_FIXED_NOREPLACE     0x100000
     #define MAP_UNINITIALIZED       0x4000000
-
     #define MLOCK_ONFAULT           0x01
-
     #define MS_ASYNC                1
     #define MS_INVALIDATE           2
     #define MS_SYNC                 4
-
     #define MADV_NORMAL             0
     #define MADV_RANDOM             1
     #define MADV_SEQUENTIAL         2
@@ -63,12 +58,10 @@ namespace cmn::syscall::lin
     #define MADV_COLLAPSE           25
     #define MADV_GUARD_INSTALL      102
     #define MADV_GUARD_REMOVE       103
-
     #define PKEY_UNRESTRICTED       0x0
     #define PKEY_DISABLE_ACCESS     0x1
     #define PKEY_DISABLE_WRITE      0x2
     #define PKEY_ACCESS_MASK        (PKEY_DISABLE_ACCESS | PKEY_DISABLE_WRITE)
-
     #define S_IFMT                  00170000
     #define S_IFSOCK                0140000
     #define S_IFLNK                 0120000
@@ -80,7 +73,6 @@ namespace cmn::syscall::lin
     #define S_ISUID                 0004000
     #define S_ISGID                 0002000
     #define S_ISVTX                 0001000
-
     #define S_ISLNK(m)              (((m) & S_IFMT) == S_IFLNK)
     #define S_ISREG(m)              (((m) & S_IFMT) == S_IFREG)
     #define S_ISDIR(m)              (((m) & S_IFMT) == S_IFDIR)
@@ -88,22 +80,18 @@ namespace cmn::syscall::lin
     #define S_ISBLK(m)              (((m) & S_IFMT) == S_IFBLK)
     #define S_ISFIFO(m)             (((m) & S_IFMT) == S_IFIFO)
     #define S_ISSOCK(m)             (((m) & S_IFMT) == S_IFSOCK)
-
     #define S_IRWXU                 00700
     #define S_IRUSR                 00400
     #define S_IWUSR                 00200
     #define S_IXUSR                 00100
-
     #define S_IRWXG                 00070
     #define S_IRGRP                 00040
     #define S_IWGRP                 00020
     #define S_IXGRP                 00010
-
     #define S_IRWXO                 00007
     #define S_IROTH                 00004
     #define S_IWOTH                 00002
     #define S_IXOTH                 00001
-
     #define STATX_TYPE              0x00000001U
     #define STATX_MODE              0x00000002U
     #define STATX_NLINK             0x00000004U
@@ -123,7 +111,6 @@ namespace cmn::syscall::lin
     #define STATX_SUBVOL            0x00008000U
     #define STATX_WRITE_ATOMIC      0x00010000U
     #define STATX_DIO_READ_ALIGN    0x00020000U
-
     #define O_ACCMODE               3
     #define O_RDONLY                0
     #define O_WRONLY                (1 << 0)
@@ -149,25 +136,20 @@ namespace cmn::syscall::lin
     #define O_TMPFILE               (__O_TMPFILE | O_DIRECTORY)
     #define O_EMPTYPATH             (1 << 26)
     #define O_NDELAY                O_NONBLOCK
-
     #define F_RDLCK                 0
     #define F_WRLCK                 1
     #define F_UNLCK                 2
     #define F_EXLCK                 4
     #define F_SHLCK                 8
-
     #define LOCK_SH                 1
     #define LOCK_EX                 2
     #define LOCK_NB                 4
     #define LOCK_UN                 8
-
     #define LOCK_MAND               32
     #define LOCK_READ               64
     #define LOCK_WRITE              128
     #define LOCK_RW                 192
-
     #define F_LINUX_SPECIFIC_BASE   1024
-
     #define F_SETLEASE              (F_LINUX_SPECIFIC_BASE + 0)
     #define F_GETLEASE              (F_LINUX_SPECIFIC_BASE + 1)
     #define F_NOTIFY                (F_LINUX_SPECIFIC_BASE + 2)
@@ -212,7 +194,6 @@ namespace cmn::syscall::lin
     #define F_OWNER_TID             0
     #define F_OWNER_PID             1
     #define F_OWNER_PGRP            2
-
     #define RWH_WRITE_LIFE_NOT_SET  0
     #define RWH_WRITE_LIFE_NONE     1
     #define RWH_WRITE_LIFE_SHORT    2
@@ -220,7 +201,6 @@ namespace cmn::syscall::lin
     #define RWH_WRITE_LIFE_LONG     4
     #define RWH_WRITE_LIFE_EXTREME  5
     #define RWF_WRITE_LIFE_NOT_SET  RWH_WRITE_LIFE_NOT_SET
-
     #define DN_ACCESS               0x00000001
     #define DN_MODIFY               0x00000002
     #define DN_CREATE               0x00000004
@@ -228,16 +208,13 @@ namespace cmn::syscall::lin
     #define DN_RENAME               0x00000010
     #define DN_ATTRIB               0x00000020
     #define DN_MULTISHOT            0x80000000
-
     #define PIDFD_SELF_THREAD       -10000
     #define PIDFD_SELF_THREAD_GROUP -10001
-
     #define FD_CLOEXEC              1
     #define FD_PIDFS_ROOT           -10002
     #define FD_NSFS_ROOT            -10003
     #define FD_FAILFS_ROOT          -10004
     #define FD_INVALID              -10009
-
     #define AT_FDCWD                -100
     #define AT_SYMLINK_NOFOLLOW     0x100
     #define AT_SYMLINK_FOLLOW       0x400

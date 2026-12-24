@@ -1,25 +1,191 @@
 #pragma once
-
 namespace cmn::syscall::mac
 {
-    #define AT_FDCWD -2
-
-    #define F_GETPATH 50
-
-    #define O_RDONLY    0x00000000
-    #define O_DIRECTORY 0x00100000
-    #define O_CLOEXEC   0x01000000
-
-    #define AT_SYMLINK_NOFOLLOW 0x0020
-
-    #define S_IFMT   0170000  /* type of file */
-
-    #define	S_IFIFO  0010000  /* named pipe (fifo) */
-    #define	S_IFCHR  0020000  /* character special */
-    #define	S_IFDIR  0040000  /* directory */
-    #define	S_IFBLK  0060000  /* block special */
-    #define	S_IFREG  0100000  /* regular */
-    #define	S_IFLNK  0120000  /* symbolic link */
-    #define	S_IFSOCK 0140000  /* socket */
-    #define	S_IFWHT  0160000  /* whiteout */
+    #define S_IFMT                  0170000
+    #define S_IFIFO                 0010000
+    #define S_IFCHR                 0020000
+    #define S_IFDIR                 0040000
+    #define S_IFBLK                 0060000
+    #define S_IFREG                 0100000
+    #define S_IFLNK                 0120000
+    #define S_IFSOCK                0140000
+    #define S_IFWHT                 0160000
+    #define S_IRWXU                 0000700
+    #define S_IRUSR                 0000400
+    #define S_IWUSR                 0000200
+    #define S_IXUSR                 0000100
+    #define S_IRWXG                 0000070
+    #define S_IRGRP                 0000040
+    #define S_IWGRP                 0000020
+    #define S_IXGRP                 0000010
+    #define S_IRWXO                 0000007
+    #define S_IROTH                 0000004
+    #define S_IWOTH                 0000002
+    #define S_IXOTH                 0000001
+    #define S_ISUID                 0004000
+    #define S_ISGID                 0002000
+    #define S_ISVTX                 0001000
+    #define S_ISTXT                 S_ISVTX
+    #define S_IREAD                 S_IRUSR
+    #define S_IWRITE                S_IWUSR
+    #define S_IEXEC                 S_IXUSR
+    #define O_RDONLY                0x0000
+    #define O_WRONLY                0x0001
+    #define O_RDWR                  0x0002
+    #define O_ACCMODE               0x0003
+    #define FREAD                   0x00000001
+    #define FWRITE                  0x00000002
+    #define O_NONBLOCK              0x00000004
+    #define O_APPEND                0x00000008
+    #define O_SYNC                  0x0080
+    #define O_SHLOCK                0x00000010
+    #define O_EXLOCK                0x00000020
+    #define O_ASYNC                 0x00000040
+    #define O_FSYNC                 O_SYNC
+    #define O_NOFOLLOW              0x00000100
+    #define O_CREAT                 0x00000200
+    #define O_TRUNC                 0x00000400
+    #define O_EXCL                  0x00000800
+    #define O_RESOLVE_BENEATH       0x00001000
+    #define O_UNIQUE                0x00002000
+    #define FMARK                   0x00001000
+    #define FDEFER                  0x00002000
+    #define FWASLOCKED              0x00004000
+    #define FHASLOCK                FWASLOCKED
+    #define O_EVTONLY               0x00008000
+    #define FWASWRITTEN             0x00010000
+    #define O_NOCTTY                0x00020000
+    #define FNOCACHE                0x00040000
+    #define FNORDAHEAD              0x00080000
+    #define O_DIRECTORY             0x00100000
+    #define O_SYMLINK               0x00200000
+    #define O_DSYNC                 0x00400000
+    #define FNODIRECT               0x00800000
+    #define O_CLOEXEC               0x01000000
+    #define FENCRYPTED              0x02000000
+    #define FSINGLE_WRITER          0x04000000
+    #define O_CLOFORK               0x08000000
+    #define FUNENCRYPTED            0x10000000
+    #define O_NOFOLLOW_ANY          0x20000000
+    #define O_EXEC                  0x40000000
+    #define O_SEARCH                (O_EXEC | O_DIRECTORY)
+    #define FEXEC                   O_EXEC
+    #define FSEARCH                 FEXEC
+    #define AT_FDCWD                -2
+    #define AT_EACCESS              0x0010
+    #define AT_SYMLINK_NOFOLLOW     0x0020
+    #define AT_SYMLINK_FOLLOW       0x0040
+    #define AT_REMOVEDIR            0x0080
+    #define AT_REALDEV              0x0200
+    #define AT_FDONLY               0x0400
+    #define AT_SYMLINK_NOFOLLOW_ANY 0x0800
+    #define AT_RESOLVE_BENEATH      0x2000
+    #define AT_NODELETEBUSY         0x4000
+    #define O_DP_GETRAWENCRYPTED    0x0001
+    #define O_DP_GETRAWUNENCRYPTED  0x0002
+    #define O_DP_AUTHENTICATE       0x0004
+    #define AUTH_OPEN_NOAUTHFD      -1
+    #define FFLAGS(oflags)          (((oflags) & O_EXEC) ? ((oflags) & ~(O_ACCMODE)) : ((oflags) + 1))
+    #define OFLAGS(fflags)          (((fflags) & FEXEC) ? ((fflags) & ~(O_ACCMODE)) : ((fflags) - 1))
+    #define FMASK                   (FREAD|FWRITE|FAPPEND|FASYNC|FFSYNC|FFDSYNC|FNONBLOCK|FEXEC)
+    #define FCNTLFLAGS              (FAPPEND|FASYNC|FFSYNC|FFDSYNC|FNONBLOCK)
+    #define FAPPEND                 O_APPEND
+    #define FASYNC                  O_ASYNC
+    #define FFSYNC                  O_FSYNC
+    #define FFDSYNC                 O_DSYNC
+    #define FNONBLOCK               O_NONBLOCK
+    #define FNDELAY                 O_NONBLOCK
+    #define O_NDELAY                O_NONBLOCK
+    #define CPF_OVERWRITE           0x0001
+    #define CPF_IGNORE_MODE         0x0002
+    #define CPF_MASK                (CPF_OVERWRITE|CPF_IGNORE_MODE)
+    #define F_DUPFD                 0
+    #define F_GETFD                 1
+    #define F_SETFD                 2
+    #define F_GETFL                 3
+    #define F_SETFL                 4
+    #define F_GETOWN                5
+    #define F_SETOWN                6
+    #define F_GETLK                 7
+    #define F_SETLK                 8
+    #define F_SETLKW                9
+    #define F_SETLKWTIMEOUT         10
+    #define F_FLUSH_DATA            40
+    #define F_CHKCLEAN              41
+    #define F_PREALLOCATE           42
+    #define F_SETSIZE               43
+    #define F_RDADVISE              44
+    #define F_RDAHEAD               45
+    #define F_NOCACHE               48
+    #define F_LOG2PHYS              49
+    #define F_GETPATH               50
+    #define F_FULLFSYNC             51
+    #define F_PATHPKG_CHECK         52
+    #define F_FREEZE_FS             53
+    #define F_THAW_FS               54
+    #define F_GLOBAL_NOCACHE    55
+    #define F_ADDSIGS           59
+    #define F_ADDFILESIGS       61
+    #define F_NODIRECT          62
+    #define F_GETPROTECTIONCLASS    63
+    #define F_SETPROTECTIONCLASS    64
+    #define F_LOG2PHYS_EXT  65
+    #define F_GETLKPID              66
+    #define F_SETBACKINGSTORE       70
+    #define F_GETPATH_MTMINFO       71
+    #define F_GETCODEDIR            72
+    #define F_SETNOSIGPIPE          73
+    #define F_GETNOSIGPIPE          74
+    #define F_TRANSCODEKEY          75
+    #define F_SINGLE_WRITER         76
+    #define F_GETPROTECTIONLEVEL    77
+    #define F_FINDSIGS              78
+    #define F_ADDFILESIGS_FOR_DYLD_SIM 83
+    #define F_BARRIERFSYNC          85
+    #define F_OFD_SETLK             90
+    #define F_OFD_SETLKW            91
+    #define F_OFD_GETLK             92
+    #define F_OFD_SETLKWTIMEOUT     93
+    #define F_ADDFILESIGS_RETURN    97
+    #define F_CHECK_LV              98
+    #define F_PUNCHHOLE     99
+    #define F_TRIM_ACTIVE_FILE      100
+    #define F_SPECULATIVE_READ      101
+    #define F_GETPATH_NOFIRMLINK    102
+    #define F_ADDFILESIGS_INFO      103
+    #define F_ADDFILESUPPL          104
+    #define F_GETSIGSINFO           105
+    #define F_SETLEASE              106
+    #define F_GETLEASE              107
+    #define F_SETLEASE_ARG(t, oc)   ((t) | ((oc) << 2))
+    #define F_TRANSFEREXTENTS       110
+    #define F_ATTRIBUTION_TAG       111
+    #define F_NOCACHE_EXT           112
+    #define F_ADDSIGS_MAIN_BINARY   113
+    #define F_DUPFD_CLOEXEC         67
+    #define FD_CLOEXEC      1
+    #define F_RDLCK         1
+    #define F_UNLCK         2
+    #define F_WRLCK         3
+    #define F_WAIT          0x010
+    #define F_FLOCK         0x020
+    #define F_POSIX         0x040
+    #define F_PROV          0x080
+    #define F_WAKE1_SAFE    0x100
+    #define F_ABORT         0x200
+    #define F_OFD_LOCK      0x400
+    #define F_TRANSFER      0x800
+    #define F_CONFINED      0x1000
+    #define F_ALLOCATECONTIG  0x00000002
+    #define F_ALLOCATEALL     0x00000004
+    #define F_ALLOCATEPERSIST 0x00000008
+    #define F_PEOFPOSMODE 3
+    #define F_VOLPOSMODE    4
+    #define LOCK_SH         0x01
+    #define LOCK_EX         0x02
+    #define LOCK_NB         0x04
+    #define LOCK_UN         0x08
+    #define F_CREATE_TAG  0x00000001
+    #define F_DELETE_TAG  0x00000002
+    #define F_QUERY_TAG   0x00000004
 }

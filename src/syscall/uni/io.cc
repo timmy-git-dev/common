@@ -15,17 +15,8 @@
 #endif
 
 // TODO: Cleanup & put into separate "flag" files for each OS.
-#if CMN_SYS_OS_MAC
 
-    #define F_GETPATH 50
-
-    #define O_RDONLY    0x00000000
-    #define O_DIRECTORY 0x00100000
-    #define O_CLOEXEC   0x01000000
-
-    #define S_IFMT   0170000  /* type of file */
-
-#elif CMN_SYS_OS_WIN
+#if CMN_SYS_OS_WIN
 
     #define FILE_WRITE_DATA              0x0002
     #define SYNCHRONIZE                  0x00100000
@@ -399,7 +390,7 @@ namespace cmn::syscall::uni::io
                      static_cast<lin::mode_t>(_permissions.others);
 
                 // Create the file within the given permissions.
-                i64 _status = mac::openat(-1, pathBuffer, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
+                i64 _status = mac::openat(-1, user_addr_t(pathBuffer), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
 
                 b08 _success = u64(_status) < -4095ul;
                 if (!_success)
@@ -411,6 +402,8 @@ namespace cmn::syscall::uni::io
                 _handle = _status;
 
             #elif CMN_SYS_OS_WIN
+
+
 
             #endif
 
