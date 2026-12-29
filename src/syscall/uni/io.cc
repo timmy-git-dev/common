@@ -1,5 +1,4 @@
 #include "syscall/uni/io.hh"
-#include "syscall/lin/type.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
 
@@ -119,7 +118,7 @@ namespace cmn::syscall::uni::io
             // Obtain the DOS-path from the peb.
             // TODO: Add error-checking for when the PEB is invalid, i.e: fix how I actually obtain peb because this is really shit right now.
             UNICODE_STRING _cwd = cmn::syscall::win::get_peb()->ProcessParameters->CurrentDirectory.DosPath;
-            _length = cmn::syscall::util::path::from_native_absolute(_cwd, pathBuffer); // TODO: Probably implement capacities for path conversions. + Errors?
+            _length = cmn::syscall::util::path::from_absolute(_cwd, pathBuffer);
 
             if (_capacity < _length)
             {
@@ -384,10 +383,10 @@ namespace cmn::syscall::uni::io
                 pathBuffer[_length] = '\0';
 
                 // Convert the permissions to a proper posix permissions value.
-                lin::mode_t _mode =
-                    (static_cast<lin::mode_t>(_permissions.owner ) << 6) |
-                    (static_cast<lin::mode_t>(_permissions.group ) << 3) |
-                     static_cast<lin::mode_t>(_permissions.others);
+                mode_t _mode =
+                    (static_cast<mode_t>(_permissions.owner ) << 6) |
+                    (static_cast<mode_t>(_permissions.group ) << 3) |
+                     static_cast<mode_t>(_permissions.others);
 
                 // Create the file within the given permissions.
                 i64 _status = mac::openat(-1, user_addr_t(pathBuffer), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);

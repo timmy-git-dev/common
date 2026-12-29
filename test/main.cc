@@ -1,5 +1,6 @@
 #include "abi/entry.hh"
 #include "dbg/print.hh"
+#include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
 #include "syscall/uni/io.hh"
 
@@ -78,8 +79,8 @@ i32 main(const i32, const c08**)
     PRINT(cwd());
     PRINT(query());
 
-    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _result = cmn::syscall::uni::io::cwd(buffer, 1024);
-    s64 _length = _result.value;
+    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _cwd = cmn::syscall::uni::io::cwd(buffer, 1024);
+    s64 _length = _cwd.value;
     buffer[_length++] = '/';
     buffer[_length++] = 't';
     buffer[_length++] = 'e';
@@ -96,8 +97,12 @@ i32 main(const i32, const c08**)
         .group  = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE,
         .others = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE
     };
-
-    cmn::syscall::uni::io::file::create(buffer, _length, _perms);
+    cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Create> _create = cmn::syscall::uni::io::file::create(buffer, _length, _perms);
+    PRINT
+    (
+        _create.status.code,
+        _create.value
+    );
 
     return 0;
 }
