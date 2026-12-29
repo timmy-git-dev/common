@@ -1,4 +1,4 @@
-#include "type/alias.hh"
+#include "mem/set.hh"
 #include "type/cast.hh"
 
 extern "C"
@@ -14,5 +14,13 @@ extern "C"
         }
 
         return _to;
+    }
+}
+
+namespace cmn::mem
+{
+    void * set(void * _to, const u08 _from, s64 _length)
+    {
+        return memset(_to, _from, _length);
     }
 }

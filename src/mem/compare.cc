@@ -1,4 +1,4 @@
-#include "type/alias.hh"
+#include "mem/compare.hh"
 #include "type/cast.hh"
 
 extern "C"
@@ -17,5 +17,13 @@ extern "C"
         }
 
         return 0;
+    }
+}
+
+namespace cmn::mem
+{
+    s64 compare(void * _a, const void * _b, s64 _length)
+    {
+        return memcmp(_a, _b, _length);
     }
 }

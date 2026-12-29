@@ -1,4 +1,4 @@
-#include "type/alias.hh"
+#include "mem/copy.hh"
 #include "type/cast.hh"
 
 extern "C"
@@ -14,5 +14,13 @@ extern "C"
         }
 
         return _to;
+    }
+}
+
+namespace cmn::mem
+{
+    void * copy(void * _to, const void * _from, s64 _length)
+    {
+        return memcpy(_to, _from, _length);
     }
 }

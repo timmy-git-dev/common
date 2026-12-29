@@ -1,35 +1,17 @@
 #include "syscall/uni/io.hh"
+#include "mem/copy.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
 #include "syscall/util/path.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
-    #include "syscall/lin/flag.hh"
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/call.hh"
 #elif CMN_SYS_OS_WIN
     #include "syscall/win/call.hh"
     #include "syscall/win/func.hh"
 #endif
-
-// TODO: Cleanup & put into separate "flag" files for each OS.
-
-#if CMN_SYS_OS_WIN
-
-    #define FILE_WRITE_DATA              0x0002
-    #define SYNCHRONIZE                  0x00100000
-
-    #define OBJ_CASE_INSENSITIVE         0x40
-    #define FILE_ATTRIBUTE_NORMAL        0x80
-    #define FILE_SHARE_READ              0x01
-    #define FILE_SHARE_WRITE             0x02
-    #define FILE_OVERWRITE_IF            0x05
-    #define FILE_NON_DIRECTORY_FILE      0x40
-    #define FILE_SYNCHRONOUS_IO_NONALERT 0x20
-
-#endif
-
 
 namespace cmn::syscall::uni::io
 {
@@ -63,7 +45,7 @@ namespace cmn::syscall::uni::io
             }
 
             // Copy over the path, no cmn conversion needed.
-            util::path::from_absolute(pathBuffer, _length, _outputBuffer);
+            mem::copy(_outputBuffer, pathBuffer, _length);
 
         #elif CMN_SYS_OS_MAC
 
@@ -102,7 +84,7 @@ namespace cmn::syscall::uni::io
             }
 
             // Copy over the path, no cmn conversion needed.
-            util::path::from_absolute(pathBuffer, _length, _outputBuffer);
+            mem::copy(_outputBuffer, pathBuffer, _length);
 
         #elif CMN_SYS_OS_WIN
 
@@ -117,11 +99,8 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
-            // Copy over the cwd path.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                _outputBuffer[_i] = pathBuffer[_i];
-            }
+            // Copy over the cmn-formatted cwd path.
+            mem::copy(_outputBuffer, pathBuffer, _length);
 
         #endif
 
