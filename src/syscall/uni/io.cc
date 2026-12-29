@@ -1,6 +1,7 @@
 #include "syscall/uni/io.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
+#include "syscall/util/path.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
@@ -8,7 +9,6 @@
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/call.hh"
 #elif CMN_SYS_OS_WIN
-    #include "syscall/util/path.hh"
     #include "syscall/win/call.hh"
     #include "syscall/win/func.hh"
 #endif
@@ -62,11 +62,8 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
-            // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                _outputBuffer[_i] = pathBuffer[_i];
-            }
+            // Copy over the path, no cmn conversion needed.
+            util::path::from_absolute(pathBuffer, _length, _outputBuffer);
 
         #elif CMN_SYS_OS_MAC
 
@@ -82,10 +79,10 @@ namespace cmn::syscall::uni::io
             }
 
             // Attempt to get the string path of the cwd.
-            i32 _fileDescriptor = i32(_status);
+            i32 _fileDescriptor = _status;
                 _status         = mac::sys_fcntl(_fileDescriptor, F_GETPATH, long(pathBuffer));
 
-            // Close the fd regardless of fcntl.
+            // Close the cwd's file-descriptor regardless of fcntl's status.
             mac::sys_close(_fileDescriptor);
 
             _success = _status >= 0;
@@ -96,10 +93,7 @@ namespace cmn::syscall::uni::io
             }
 
             // Find the length of the path.
-            while (pathBuffer[_length] != '\0')
-            {
-                ++_length;
-            }
+            while (pathBuffer[_length] != '\0') { ++_length; }
 
             if (_capacity < _length)
             {
@@ -107,11 +101,8 @@ namespace cmn::syscall::uni::io
                 return { _length, _error };
             }
 
-            // Copy over the cwd path, note that this returned path is already in the correct common format, so no conversion was needed.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                _outputBuffer[_i] = pathBuffer[_i];
-            }
+            // Copy over the path, no cmn conversion needed.
+            util::path::from_absolute(pathBuffer, _length, _outputBuffer);
 
         #elif CMN_SYS_OS_WIN
 

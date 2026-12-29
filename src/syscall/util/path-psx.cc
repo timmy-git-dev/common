@@ -22,19 +22,12 @@
             return _outputIndex;
         }
         /// N/A + "/dir_c/file.d" -> "/dir_c/file.d"
-        s64 from_absolute(const c08 * _nativePath, const s64 _nativePathLength, c08 * _output)
+        void from_absolute(const c08 * _nativePath, const s64 _nativePathLength, c08 * _output)
         {
-            s64 _outputIndex = 0;
-
-            _output[_outputIndex++] = '/';
-
+            s64 _outputIndex     = 0;
             s64 _nativePathIndex = 0;
-            while (_nativePathIndex < _nativePathLength)
-            {
-                _output[_outputIndex++] = _nativePath[_nativePathIndex];
-            }
 
-            return _outputIndex;
+            while (_nativePathIndex < _nativePathLength) { _output[_outputIndex++] = _nativePath[_nativePathIndex++]; }
         }
     }
 #endif

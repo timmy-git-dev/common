@@ -13,9 +13,9 @@ namespace cmn::syscall::util::path
     #if CMN_SYS_OS_LIN || CMN_SYS_OS_MAC
 
         /// "/dir_a/dir_b" + "dir_c/file.d" -> "/dir_a/dir_b/dir_c/file.d"
-        s64 from_relative(const c08 * _exposedPath, const s64 _exposedPathLength, const c08 * _nativePath, const s64 _nativePathLength, c08 * _output);
+        s64  from_relative(const c08 * _exposedPath, const s64 _exposedPathLength, const c08 * _nativePath, const s64 _nativePathLength, c08 * _output);
         /// N/A + "/dir_c/file.d" -> "/dir_c/file.d"
-        s64 from_absolute(const c08 * _nativePath, const s64 _nativePathLength, c08 * _output);
+        void from_absolute(const c08 * _nativePath, const s64 _nativePathLength, c08 * _output);
 
     #elif CMN_SYS_OS_WIN
 
