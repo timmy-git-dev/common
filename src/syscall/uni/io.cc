@@ -373,14 +373,14 @@ namespace cmn::syscall::uni::io
 
                 // Attempt to set the actual requested permissions, note that openat applies umask and therefore is unreliable.
                 Handle _file = _status;
-                _status = lin::fchmod(_file, _mode);
+                _status = mac::fchmod(_file, _mode);
 
                 // Upon failure to set the appropriate rwx permissions, close and remove the created file.
                 _success = u64(_status) < -4095ul;
                 if (!_success)
                 {
-                    lin::close(_file);
-                    lin::unlinkat(-1, pathBuffer, 0);
+                    mac::sys_close(_file);
+                    mac::unlinkat(-1, user_addr_t(pathBuffer), 0);
 
                     _error = Create(-_status);
                     return { _handle, _error };
