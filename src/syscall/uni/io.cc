@@ -2,13 +2,13 @@
 #include "mem/copy.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
-#include "syscall/util/path.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
 #elif CMN_SYS_OS_MAC
     #include "syscall/mac/call.hh"
 #elif CMN_SYS_OS_WIN
+    #include "syscall/util/path.hh"
     #include "syscall/win/call.hh"
     #include "syscall/win/func.hh"
 #endif
@@ -113,12 +113,8 @@ namespace cmn::syscall::uni::io
 
         #if CMN_SYS_OS_LIN
 
-            // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
             // Convert the path to a posix-based path with a null-terminator.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                pathBuffer[_i] = _path[_i];
-            }
+            mem::copy(pathBuffer, _path, _length);
             pathBuffer[_length] = '\0';
 
             // Obtain the path's statx info struct.
@@ -187,10 +183,7 @@ namespace cmn::syscall::uni::io
 
             // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
             // Convert the path to a posix-based path with a null-terminator.
-            for (s64 _i = 0; _i < _length; ++_i)
-            {
-                pathBuffer[_i] = _path[_i];
-            }
+            mem::copy(pathBuffer, _path, _length);
             pathBuffer[_length] = '\0';
 
             // Obtain the path's info struct.
@@ -219,8 +212,8 @@ namespace cmn::syscall::uni::io
 
                 .created      = Time
                 {
-                    // .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
-                    // .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
+                    .seconds     = i64(_stat.st_birthtimespec.tv_sec + 62167219200),
+                    .nanoseconds = u64(_stat.st_birthtimespec.tv_nsec             ),
                 },
                 .accessed     = Time
                 {
