@@ -31,9 +31,7 @@ bool query()
 
     const c08 _TEMP[] = "/bin/file.txt";
     cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
-    _length += sizeof(_TEMP);
-
-    PRINT(buffer);
+    _length += sizeof(_TEMP) - 1;
 
     cmn::error::Result<cmn::syscall::uni::io::Info, cmn::syscall::uni::io::Query> _file = cmn::syscall::uni::io::query(buffer, _length);
 
@@ -44,13 +42,13 @@ bool query()
 
     PRINT
     (
-        _dir.status.code           ,
-        _dir.value.type            ,
-        _dir.value.length          ,
-        _dir.value.allocated       ,
-        _dir.value.linkCount       ,
-        _dir.value.id              ,
-        _dir.value.filesystemID    ,
+    u32(_dir.status.code),
+        _dir.value.type,
+        _dir.value.length,
+        _dir.value.allocated,
+        _dir.value.linkCount,
+        _dir.value.id,
+        _dir.value.filesystemID,
         _dir.value.created .seconds, _dir.value.created .nanoseconds,
         _dir.value.accessed.seconds, _dir.value.accessed.nanoseconds,
         _dir.value.edited  .seconds, _dir.value.edited  .nanoseconds,
@@ -59,13 +57,13 @@ bool query()
 
     PRINT
     (
-        _file.status.code           ,
-        _file.value.type            ,
-        _file.value.length          ,
-        _file.value.allocated       ,
-        _file.value.linkCount       ,
-        _file.value.id              ,
-        _file.value.filesystemID    ,
+    u32(_file.status.code),
+        _file.value.type,
+        _file.value.length,
+        _file.value.allocated,
+        _file.value.linkCount,
+        _file.value.id,
+        _file.value.filesystemID,
         _file.value.created .seconds, _file.value.created .nanoseconds,
         _file.value.accessed.seconds, _file.value.accessed.nanoseconds,
         _file.value.edited  .seconds, _file.value.edited  .nanoseconds,
@@ -74,30 +72,60 @@ bool query()
 
     return _success;
 }
-
-i32 main(const i32, const c08**)
+bool create()
 {
-    PRINT(cwd());
-
     s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+
     const c08 _TEMP[] = "/bin/file.txt";
     cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
-    _length += sizeof(_TEMP);
+    _length += sizeof(_TEMP) - 1;
 
-    cmn::syscall::uni::io::Permissions _perms
+    cmn::syscall::uni::io::Permissions _permissions
     {
         .owner  = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE,
         .group  = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE,
         .others = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE
     };
-    cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Create> _create = cmn::syscall::uni::io::file::create(buffer, _length, _perms);
+
+    PRINT(buffer);
+    cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Create> _result = cmn::syscall::uni::io::file::create(buffer, _length, _permissions);
+
+    bool _success = _result.status.code == cmn::syscall::uni::io::file::Create::SUCCESS;
+
     PRINT
     (
-        _create.status.code,
-        _create.value
+        u32(_result.status.code),
+        _result.value
     );
 
-    PRINT(query());
+    return _success;
+}
+bool remove()
+{
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+
+    const c08 _TEMP[] = "/bin/file.txt";
+    cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
+    _length += sizeof(_TEMP) - 1;
+
+    cmn::error::Result<void, cmn::syscall::uni::io::file::Remove> _result = cmn::syscall::uni::io::file::remove(buffer, _length);
+
+    bool _success = _result.status.code == cmn::syscall::uni::io::file::Remove::SUCCESS;
+
+    PRINT
+    (
+        u32(_result.status.code)
+    );
+
+    return _success;
+}
+
+i32 main(const i32, const c08**)
+{
+    PRINT(cwd   ());
+    PRINT(create());
+    // PRINT(query ());
+    PRINT(remove());
 
     return 0;
 }

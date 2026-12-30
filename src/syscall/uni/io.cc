@@ -20,7 +20,7 @@ namespace cmn::syscall::uni::io
     // TODO: This is not correct for multi-threaded access and should be made into some thread_local thing or something?
     static c08 pathBuffer[4096];
 
-    cmn::error::Result<s64, Cwd> cwd(c08* _outputBuffer, const s64 _capacity)
+    error::Result<s64, Cwd> cwd(c08* _outputBuffer, const s64 _capacity)
     {
         s64 _length = 0;
         Cwd _error  = Cwd::SUCCESS;
@@ -91,8 +91,8 @@ namespace cmn::syscall::uni::io
 
             // Obtain the DOS-path from the peb.
             // TODO: Add error-checking for when the PEB is invalid, i.e: fix how I actually obtain peb because this is really shit right now.
-            UNICODE_STRING _cwd = cmn::syscall::win::get_peb()->ProcessParameters->CurrentDirectory.DosPath;
-            _length = cmn::syscall::util::path::from_absolute(_cwd, pathBuffer);
+            UNICODE_STRING _cwd = syscall::win::get_peb()->ProcessParameters->CurrentDirectory.DosPath;
+            _length = syscall::util::path::from_absolute(_cwd, pathBuffer);
 
             if (_capacity < _length)
             {
@@ -107,7 +107,7 @@ namespace cmn::syscall::uni::io
 
         return { _length, _error };
     }
-    cmn::error::Result<Info, Query> query(const c08 * _path, const s64 _length)
+    error::Result<Info, Query> query(const c08 * _path, const s64 _length)
     {
         Info  _info;
         Query _error = Query::SUCCESS;
@@ -235,7 +235,7 @@ namespace cmn::syscall::uni::io
 
         #elif CMN_SYS_OS_WIN
 
-            UNICODE_STRING _name = cmn::syscall::util::path::to_native(_path, _length);
+            UNICODE_STRING _name = syscall::util::path::to_native(_path, _length);
 
             OBJECT_ATTRIBUTES _attributes =
             {
@@ -303,7 +303,7 @@ namespace cmn::syscall::uni::io
         /// Creates and opens a file at a given path, and returns the handle.
         /// Overwrites the file if one already exists.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Create> create(const c08 * _path, const s64 _length, const Permissions _permissions)
+        error::Result<Handle, Create> create(const c08 * _path, const s64 _length, const Permissions _permissions)
         {
             Handle _handle = 0;
             Create _error  = Create::SUCCESS;
@@ -389,7 +389,7 @@ namespace cmn::syscall::uni::io
 
             #elif CMN_SYS_OS_WIN
 
-                UNICODE_STRING _name = cmn::syscall::util::path::to_native(_path, _length);
+                UNICODE_STRING _name = syscall::util::path::to_native(_path, _length);
 
                 constexpr u32 _SID_MAX_SIZE = 68;
 
@@ -467,7 +467,7 @@ namespace cmn::syscall::uni::io
                     return 8 + static_cast<u32>(_sid[1]) * 4;
                 };
 
-                auto _permissionMask = [](PERMISSION _permission) -> ACCESS_MASK
+                auto _permissionMask = [](Permission _permission) -> ACCESS_MASK
                 {
                     ACCESS_MASK _mask = SYNCHRONIZE;
 
@@ -592,35 +592,96 @@ namespace cmn::syscall::uni::io
             return { _handle, _error };
         }
         /// Removes a file at a given path.
-        cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
+        error::Result<void  , Remove > remove (const c08 * _path, const s64 _length)
+        {
+            Remove _error = Remove::SUCCESS;
+
+            #if CMN_SYS_OS_LIN
+
+                // Copy over the posix path with an appended newline.
+                mem::copy(pathBuffer, _path, _length);
+                pathBuffer[_length] = '\0';
+
+                // Attempt to delete the file.
+                i64 _status = lin::unlinkat(-1, pathBuffer, 0);
+
+                bool _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Remove(_status);
+                    return { _error };
+                }
+
+            #elif CMN_SYS_OS_MAC
+
+                // Copy over the posix path with an appended newline.
+                mem::copy(pathBuffer, _path, _length);
+                pathBuffer[_length] = '\0';
+
+                // Attempt to delete the file.
+                i64 _status = mac::unlinkat(-1, user_addr_t(pathBuffer), 0);
+
+                bool _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Remove(-_status);
+                    return { _error };
+                }
+
+            #elif CMN_SYS_OS_WIN
+
+                UNICODE_STRING    _name       = syscall::util::path::to_native(_path, _length);
+                OBJECT_ATTRIBUTES _attributes =
+                {
+                    .Length                   = sizeof(OBJECT_ATTRIBUTES),
+                    .RootDirectory            = nullptr,
+                    .ObjectName               = &_name,
+                    .Attributes               = OBJ_CASE_INSENSITIVE,
+                    .SecurityDescriptor       = nullptr,
+                    .SecurityQualityOfService = nullptr
+                };
+
+                NTSTATUS _status = win::NtDeleteFile(&_attributes);
+
+                bool _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Remove(_status);
+                    return { _error };
+                }
+
+            #endif
+
+            return { _error };
+        }
         /// Opens a file at a given path, and returns the handle.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
+        error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
         /// Closes a file from a given handle.
-        cmn::error::Result<void  , Close  > close  (const Handle _file);
+        error::Result<void  , Close  > close  (const Handle _file);
 
         /// Copies up to a specified amount of bytes from the _file starting from _offset, and returns the amount of copied bytes.
         /// Upon error, a length of 0 is returned and _outputBuffer is untouched.
-        cmn::error::Result<s64   , Read   > read   (const Handle _file, c08 * _outputBuffer, const s64 _capacity, const s64 _offset);
+        error::Result<s64   , Read   > read   (const Handle _file, c08 * _outputBuffer, const s64 _capacity, const s64 _offset);
         /// Writes a specified amount of bytes into the _file starting from _offset.
         /// Upon error, will the file be guaranteed not written to on each OS?
-        cmn::error::Result<void  , Write  > write  (const Handle _file, const c08 * _inputBuffer, const s64 _length, const s64 _offset);
+        error::Result<void  , Write  > write  (const Handle _file, const c08 * _inputBuffer, const s64 _length, const s64 _offset);
     }
     namespace dir
     {
         /// Creates and opens a directory at a given path, and returns the handle.
         /// Overwrites the directory if one already exists.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Create > create (const c08 * _path, const s64 _length);
+        error::Result<Handle, Create > create (const c08 * _path, const s64 _length);
         /// Removes a directory at a given path.
-        cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
+        error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
         /// Opens a directory at a given path, and returns the handle.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
+        error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
         /// Closes a directory from a given handle.
-        cmn::error::Result<void  , Close  > close  (const Handle _file);
+        error::Result<void  , Close  > close  (const Handle _file);
 
         /// TODO: Unsure about how to do this yet, implement when decided lol.
-        cmn::error::Result<s64   , Entries> entries();
+        error::Result<s64   , Entries> entries();
     }
 }

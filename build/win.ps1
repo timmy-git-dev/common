@@ -77,7 +77,6 @@ CompileFlags:
         - -nostdlib
         - -nostdinc
         - -static
-        - -no-pie
 "@ | Set-Content "$ROOT/.clangd"
 
 

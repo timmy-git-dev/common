@@ -46,7 +46,6 @@ CompileFlags:
         - -nostdlib
         - -nostdinc
         - -static
-        - -no-pie
 EOF
 
 echo "Compiling objects..."

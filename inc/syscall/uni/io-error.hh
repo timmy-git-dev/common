@@ -154,7 +154,7 @@ namespace cmn::syscall::uni::io
         };
         enum class Remove : error::Code
         {
-            NONE = 0,
+            SUCCESS = 0,
 
             #if CMN_SYS_OS_LIN
 
