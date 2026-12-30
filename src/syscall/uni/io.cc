@@ -2,7 +2,6 @@
 #include "syscall/uni/io.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
-#include "syscall/win/type.hh"
 #include "type/cast.hh"
 
 #if CMN_SYS_OS_LIN
@@ -124,7 +123,7 @@ namespace cmn::syscall::uni::io
             const i64 _status = lin::statx
             (
                 -1,
-                _path,
+                pathBuffer,
                 AT_SYMLINK_NOFOLLOW,
                 STATX_TYPE   |
                 STATX_SIZE   |

@@ -1,5 +1,6 @@
 #include "abi/entry.hh"
 #include "dbg/print.hh"
+#include "mem/copy.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
 #include "syscall/uni/io.hh"
@@ -26,15 +27,15 @@ bool cwd()
 bool query()
 {
     s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
-
     cmn::error::Result<cmn::syscall::uni::io::Info, cmn::syscall::uni::io::Query> _dir  = cmn::syscall::uni::io::query(buffer, _length);
 
-    c08 _buffer[] = "/file.txt";
-    for (s64 _i = 0; _i < sizeof(_buffer); ++_i)
-    {
-        buffer[_length + _i] = _buffer[_i];
-    }
-    cmn::error::Result<cmn::syscall::uni::io::Info, cmn::syscall::uni::io::Query> _file = cmn::syscall::uni::io::query(buffer, _length + sizeof(_buffer) - 1);
+    const c08 _TEMP[] = "/bin/file.txt";
+    cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
+    _length += sizeof(_TEMP);
+
+    PRINT(buffer);
+
+    cmn::error::Result<cmn::syscall::uni::io::Info, cmn::syscall::uni::io::Query> _file = cmn::syscall::uni::io::query(buffer, _length);
 
     bool _success =
         _dir .status.code == cmn::syscall::uni::io::Query::SUCCESS && _dir .value.type == cmn::syscall::uni::io::Type::DIRECTORY &&
@@ -77,25 +78,17 @@ bool query()
 i32 main(const i32, const c08**)
 {
     PRINT(cwd());
-    PRINT(query());
 
-    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _cwd = cmn::syscall::uni::io::cwd(buffer, 1024);
-    s64 _length = _cwd.value;
-    buffer[_length++] = '/';
-    buffer[_length++] = 't';
-    buffer[_length++] = 'e';
-    buffer[_length++] = 's';
-    buffer[_length++] = 't';
-    buffer[_length++] = '.';
-    buffer[_length++] = 't';
-    buffer[_length++] = 'x';
-    buffer[_length++] = 't';
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+    const c08 _TEMP[] = "/bin/file.txt";
+    cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
+    _length += sizeof(_TEMP);
 
     cmn::syscall::uni::io::Permissions _perms
     {
-        .owner  = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE,
-        .group  = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE,
-        .others = cmn::syscall::uni::io::PERMISSION::READ_WRITE_EXECUTE
+        .owner  = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE,
+        .group  = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE,
+        .others = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE
     };
     cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Create> _create = cmn::syscall::uni::io::file::create(buffer, _length, _perms);
     PRINT
@@ -103,6 +96,8 @@ i32 main(const i32, const c08**)
         _create.status.code,
         _create.value
     );
+
+    PRINT(query());
 
     return 0;
 }

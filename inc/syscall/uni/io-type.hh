@@ -133,7 +133,7 @@ namespace cmn::syscall::uni::io
     };
 
     /// Permission bits for file-system handles.
-    enum PERMISSION : u08
+    enum Permission : u08
     {
         /// The object cannot be read, written, nor executed.
         NONE    = 0,
@@ -159,10 +159,10 @@ namespace cmn::syscall::uni::io
     struct Permissions
     {
         /// The permission bits of the current-user/owner of the handle.
-        PERMISSION owner;
+        Permission owner;
         /// The permission bits of the object's owning group.
-        PERMISSION group;
+        Permission group;
         /// The permission bits of all other users for the object.
-        PERMISSION others;
+        Permission others;
     };
 }
