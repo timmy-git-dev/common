@@ -1,7 +1,9 @@
-#include "syscall/uni/io.hh"
 #include "mem/copy.hh"
+#include "syscall/uni/io.hh"
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
+#include "syscall/win/type.hh"
+#include "type/cast.hh"
 
 #if CMN_SYS_OS_LIN
     #include "syscall/lin/call.hh"
@@ -309,19 +311,15 @@ namespace cmn::syscall::uni::io
 
             #if CMN_SYS_OS_LIN
 
-                // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
                 // Convert the path to a posix-based path with a null-terminator.
-                for (s64 _i = 0; _i < _length; ++_i)
-                {
-                    pathBuffer[_i] = _path[_i];
-                }
+                mem::copy(pathBuffer, _path, _length);
                 pathBuffer[_length] = '\0';
 
                 // Convert the permissions to a proper posix permissions value.
                 lin::mode_t _mode =
-                    (static_cast<lin::mode_t>(_permissions.owner ) << 6) |
-                    (static_cast<lin::mode_t>(_permissions.group ) << 3) |
-                     static_cast<lin::mode_t>(_permissions.others);
+                    (cast<lin::mode_t>(_permissions.owner ) << 6) |
+                    (cast<lin::mode_t>(_permissions.group ) << 3) |
+                     cast<lin::mode_t>(_permissions.others);
 
                 // Create the file within the given permissions.
                 i64 _status = lin::openat(-1, pathBuffer, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
@@ -333,23 +331,35 @@ namespace cmn::syscall::uni::io
                     return { _handle, _error };
                 }
 
-                _handle = _status;
+                // Attempt to set the actual requested permissions, note that openat applies umask and therefore is unreliable.
+                Handle _file = _status;
+                _status = lin::fchmod(_file, _mode);
+
+                // Upon failure to set the appropriate rwx permissions, close and remove the created file.
+                _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    lin::close(_file);
+                    lin::unlinkat(-1, pathBuffer, 0);
+
+                    _error = Create(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _file;
 
             #elif CMN_SYS_OS_MAC
 
                 // TODO: Proper conversion funcs for posix, and probably polish up windows version too.
                 // Convert the path to a posix-based path with a null-terminator.
-                for (s64 _i = 0; _i < _length; ++_i)
-                {
-                    pathBuffer[_i] = _path[_i];
-                }
+                mem::copy(pathBuffer, _path, _length);
                 pathBuffer[_length] = '\0';
 
                 // Convert the permissions to a proper posix permissions value.
                 mode_t _mode =
-                    (static_cast<mode_t>(_permissions.owner ) << 6) |
-                    (static_cast<mode_t>(_permissions.group ) << 3) |
-                     static_cast<mode_t>(_permissions.others);
+                    (cast<mode_t>(_permissions.owner ) << 6) |
+                    (cast<mode_t>(_permissions.group ) << 3) |
+                     cast<mode_t>(_permissions.others);
 
                 // Create the file within the given permissions.
                 i64 _status = mac::openat(-1, user_addr_t(pathBuffer), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, _mode);
@@ -361,11 +371,222 @@ namespace cmn::syscall::uni::io
                     return { _handle, _error };
                 }
 
-                _handle = _status;
+                // Attempt to set the actual requested permissions, note that openat applies umask and therefore is unreliable.
+                Handle _file = _status;
+                _status = lin::fchmod(_file, _mode);
+
+                // Upon failure to set the appropriate rwx permissions, close and remove the created file.
+                _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    lin::close(_file);
+                    lin::unlinkat(-1, pathBuffer, 0);
+
+                    _error = Create(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _file;
 
             #elif CMN_SYS_OS_WIN
 
+                UNICODE_STRING _name = cmn::syscall::util::path::to_native(_path, _length);
 
+                constexpr u32 _SID_MAX_SIZE = 68;
+
+                alignas(8) u08 _userBuffer [sizeof(TOKEN_USER) + _SID_MAX_SIZE];
+                alignas(8) u08 _groupBuffer[sizeof(TOKEN_PRIMARY_GROUP) + _SID_MAX_SIZE];
+
+                HANDLE _token = nullptr;
+
+                NTSTATUS _status = win::NtOpenProcessToken
+                (
+                    HANDLE(-1),
+                    TOKEN_QUERY,
+                    &_token
+                );
+
+                bool _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Create(_status);
+                    return { _handle, _error };
+                }
+
+                unsigned long _returnLength = 0;
+
+                _status = win::NtQueryInformationToken
+                (
+                    _token,
+                    TOKEN_INFORMATION_CLASS::TokenUser,
+                    _userBuffer,
+                    sizeof(_userBuffer),
+                    &_returnLength
+                );
+
+                _success = _status >= 0;
+                if (_success)
+                {
+                    _status = win::NtQueryInformationToken
+                    (
+                        _token,
+                        TokenPrimaryGroup,
+                        _groupBuffer,
+                        sizeof(_groupBuffer),
+                        &_returnLength
+                    );
+                }
+
+                win::NtClose(_token);
+
+                if (!_success)
+                {
+                    _error = Create(_status);
+                    return { _handle, _error };
+                }
+
+                TOKEN_USER          * _user  = reinterpret_cast<TOKEN_USER          *>(_userBuffer );
+                TOKEN_PRIMARY_GROUP * _group = reinterpret_cast<TOKEN_PRIMARY_GROUP *>(_groupBuffer);
+
+                const u08 * _userSid  = cast_bits<const u08 *>(_user ->User.Sid    );
+                const u08 * _groupSid = cast_bits<const u08 *>(_group->PrimaryGroup);
+
+                if (_userSid == nullptr || _groupSid == nullptr || _userSid[1] > 15 || _groupSid[1] > 15)
+                {
+                    _error = Create(STATUS_INVALID_SID);
+                    return { _handle, _error };
+                }
+
+                // S-1-1-0: Everyone.
+                alignas(4) const u08 _everyoneSid[12] =
+                {
+                    1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0
+                };
+
+                auto _sidLength = [](const u08 * _sid) -> u32
+                {
+                    return 8 + static_cast<u32>(_sid[1]) * 4;
+                };
+
+                auto _permissionMask = [](PERMISSION _permission) -> ACCESS_MASK
+                {
+                    ACCESS_MASK _mask = SYNCHRONIZE;
+
+                    if (_permission & READ)
+                    {
+                        _mask |= FILE_READ_DATA;
+                    }
+
+                    if (_permission & WRITE)
+                    {
+                        _mask |= FILE_WRITE_DATA | FILE_APPEND_DATA;
+                    }
+
+                    if (_permission & EXECUTE)
+                    {
+                        _mask |= FILE_EXECUTE;
+                    }
+
+                    return _mask;
+                };
+
+                // Construct the ACL manually.
+                alignas(4) u08 _aclBuffer[sizeof(ACL) + 3 * (8 + _SID_MAX_SIZE)] = { };
+
+                ACL * _acl = reinterpret_cast<ACL *>(_aclBuffer);
+
+                _acl->AclRevision = ACL_REVISION;
+                _acl->AclSize = sizeof(ACL);
+                _acl->AceCount = 0;
+
+                u32 _aclSize = sizeof(ACL);
+
+                auto _addAce = [&](const u08 * _sid, ACCESS_MASK _mask) -> bool
+                {
+                    u32 _length = _sidLength(_sid);
+                    u32 _size = 8 + _length;
+
+                    if (_aclSize + _size > sizeof(_aclBuffer))
+                    {
+                        return false;
+                    }
+
+                    ACCESS_ALLOWED_ACE * _ace =
+                        cast_bits<ACCESS_ALLOWED_ACE *>(_aclBuffer + _aclSize);
+
+                    _ace->Header.AceType = ACCESS_ALLOWED_ACE_TYPE;
+                    _ace->Header.AceFlags = 0;
+                    _ace->Header.AceSize = static_cast<USHORT>(_size);
+                    _ace->Mask = _mask;
+
+                    u08 * _destination =
+                        cast_bits<u08 *>(&_ace->SidStart);
+
+                    for (u32 _i = 0; _i < _length; ++_i)
+                    {
+                        _destination[_i] = _sid[_i];
+                    }
+
+                    _aclSize += _size;
+                    _acl->AclSize = static_cast<USHORT>(_aclSize);
+                    ++_acl->AceCount;
+
+                    return true;
+                };
+
+                if (!_addAce(_userSid, _permissionMask(_permissions.owner)) ||
+                    !_addAce(_groupSid, _permissionMask(_permissions.group)) ||
+                    !_addAce(_everyoneSid, _permissionMask(_permissions.others)))
+                {
+                    _error = Create(STATUS_BUFFER_TOO_SMALL);
+                    return { _handle, _error };
+                }
+
+                // Construct an absolute security descriptor.
+                SECURITY_DESCRIPTOR _descriptor = { };
+
+                _descriptor.Revision = SECURITY_DESCRIPTOR_REVISION;
+                _descriptor.Control = SE_DACL_PRESENT | SE_DACL_PROTECTED;
+                _descriptor.Owner = cast_bits<PSID>(const_cast<u08 *>(_userSid));
+                _descriptor.Group = cast_bits<PSID>(const_cast<u08 *>(_groupSid));
+                _descriptor.Dacl = _acl;
+
+                OBJECT_ATTRIBUTES _attributes =
+                {
+                    .Length                   = sizeof(OBJECT_ATTRIBUTES),
+                    .RootDirectory            = nullptr,
+                    .ObjectName               = &_name,
+                    .Attributes               = OBJ_CASE_INSENSITIVE,
+                    .SecurityDescriptor       = &_descriptor,
+                    .SecurityQualityOfService = nullptr
+                };
+
+                IO_STATUS_BLOCK _ioStatus = { };
+                HANDLE _file = nullptr;
+
+                _status = win::NtCreateFile
+                (
+                    &_file,
+                    _permissionMask(_permissions.owner),
+                    &_attributes,
+                    &_ioStatus,
+                    nullptr,
+                    FILE_ATTRIBUTE_NORMAL,
+                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    FILE_CREATE,
+                    FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE,
+                    nullptr,
+                    0
+                );
+
+                _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Create(_status);
+                    return { _handle, _error };
+                }
+
+                _handle = cast_bits<s64>(_file);
 
             #endif
 

@@ -16,12 +16,12 @@ struct UNICODE_STRING
 
 struct LDR_DATA_TABLE_ENTRY
 {
-    LIST_ENTRY     InLoadOrderLinks;
-    LIST_ENTRY     InMemoryOrderLinks;
-    LIST_ENTRY     InInitializationOrderLinks;
-    void*          DllBase;
-    void*          EntryPoint;
-    u32            SizeOfImage;
+    LIST_ENTRY InLoadOrderLinks;
+    LIST_ENTRY InMemoryOrderLinks;
+    LIST_ENTRY InInitializationOrderLinks;
+    void*  DllBase;
+    void*  EntryPoint;
+    u32  SizeOfImage;
     UNICODE_STRING FullDllName;
     UNICODE_STRING BaseDllName;
 };
@@ -131,12 +131,12 @@ enum _EVENT_INFORMATION_CLASS { };
 using EVENT_INFORMATION_CLASS = enum _EVENT_INFORMATION_CLASS;
 struct OBJECT_ATTRIBUTES
 {
-    u32             Length;
-    void*           RootDirectory;
+    u32  Length;
+    void*  RootDirectory;
     UNICODE_STRING* ObjectName;
-    u32             Attributes;
-    void*           SecurityDescriptor;
-    void*           SecurityQualityOfService;
+    u32  Attributes;
+    void*  SecurityDescriptor;
+    void*  SecurityQualityOfService;
 };
 using PCOBJECT_ATTRIBUTES = const OBJECT_ATTRIBUTES *;
 enum _MUTANT_INFORMATION_CLASS { };
@@ -196,26 +196,26 @@ using PCHAR = CHAR *;
 typedef i64 LONGLONG;
 typedef u64 ULONGLONG;
 typedef union _LARGE_INTEGER {
-  struct {
+    struct {
     DWORD LowPart;
-    LONG  HighPart;
-  } DUMMYSTRUCTNAME;
-  struct {
+    LONG HighPart;
+    } DUMMYSTRUCTNAME;
+    struct {
     DWORD LowPart;
-    LONG  HighPart;
-  } u;
-  LONGLONG QuadPart;
+    LONG HighPart;
+    } u;
+    LONGLONG QuadPart;
 } LARGE_INTEGER;
 typedef union _ULARGE_INTEGER {
-  struct {
+    struct {
     DWORD LowPart;
     DWORD HighPart;
-  } DUMMYSTRUCTNAME;
-  struct {
+    } DUMMYSTRUCTNAME;
+    struct {
     DWORD LowPart;
     DWORD HighPart;
-  } u;
-  ULONGLONG QuadPart;
+    } u;
+    ULONGLONG QuadPart;
 } ULARGE_INTEGER;
 using PULARGE_INTEGER = ULARGE_INTEGER *;
 enum _SYSTEM_INFORMATION_CLASS { };
@@ -399,8 +399,8 @@ union _FILE_SEGMENT_ELEMENT;
 using PFILE_SEGMENT_ELEMENT = union _FILE_SEGMENT_ELEMENT *;
 typedef struct _FILETIME
 {
-  DWORD dwLowDateTime;
-  DWORD dwHighDateTime;
+    DWORD dwLowDateTime;
+    DWORD dwHighDateTime;
 } FILETIME, * PFILETIME, * LPFILETIME;
 struct FILE_BASIC_INFORMATION
 {
@@ -413,24 +413,24 @@ struct FILE_BASIC_INFORMATION
 using PFILE_BASIC_INFORMATION = struct FILE_BASIC_INFORMATION *;
 typedef unsigned char BYTE;
 typedef struct _FILE_ID_128 {
-  BYTE Identifier[16];
+    BYTE Identifier[16];
 } FILE_ID_128, * PFILE_ID_128;
 struct FILE_STAT_BASIC_INFORMATION {
-  LARGE_INTEGER FileId;
-  LARGE_INTEGER CreationTime;
-  LARGE_INTEGER LastAccessTime;
-  LARGE_INTEGER LastWriteTime;
-  LARGE_INTEGER ChangeTime;
-  LARGE_INTEGER AllocationSize;
-  LARGE_INTEGER EndOfFile;
-  ULONG         FileAttributes;
-  ULONG         ReparseTag;
-  ULONG         NumberOfLinks;
-  ULONG         DeviceType;
-  ULONG         DeviceCharacteristics;
-  ULONG         Reserved;
-  LARGE_INTEGER VolumeSerialNumber;
-  FILE_ID_128   FileId128;
+    LARGE_INTEGER FileId;
+    LARGE_INTEGER CreationTime;
+    LARGE_INTEGER LastAccessTime;
+    LARGE_INTEGER LastWriteTime;
+    LARGE_INTEGER ChangeTime;
+    LARGE_INTEGER AllocationSize;
+    LARGE_INTEGER EndOfFile;
+    ULONG  FileAttributes;
+    ULONG  ReparseTag;
+    ULONG  NumberOfLinks;
+    ULONG  DeviceType;
+    ULONG  DeviceCharacteristics;
+    ULONG  Reserved;
+    LARGE_INTEGER VolumeSerialNumber;
+    FILE_ID_128 FileId128;
 };
 using PFILE_STAT_BASIC_INFORMATION = struct FILE_STAT_BASIC_INFORMATION *;
 struct _FILE_NETWORK_OPEN_INFORMATION;
@@ -515,8 +515,67 @@ struct _TOKEN_SECURITY_ATTRIBUTES_INFORMATION;
 using PTOKEN_SECURITY_ATTRIBUTES_INFORMATION = struct _TOKEN_SECURITY_ATTRIBUTES_INFORMATION *;
 struct _TOKEN_MANDATORY_POLICY;
 using PTOKEN_MANDATORY_POLICY = struct _TOKEN_MANDATORY_POLICY *;
-enum _TOKEN_INFORMATION_CLASS { };
-using TOKEN_INFORMATION_CLASS = enum _TOKEN_INFORMATION_CLASS;
+typedef enum _TOKEN_INFORMATION_CLASS {
+    TokenUser = 1,
+    TokenGroups,
+    TokenPrivileges,
+    TokenOwner,
+    TokenPrimaryGroup,
+    TokenDefaultDacl,
+    TokenSource,
+    TokenType,
+    TokenImpersonationLevel,
+    TokenStatistics,
+    TokenRestrictedSids,
+    TokenSessionId,
+    TokenGroupsAndPrivileges,
+    TokenSessionReference,
+    TokenSandBoxInert,
+    TokenAuditPolicy,
+    TokenOrigin,
+    TokenElevationType,
+    TokenLinkedToken,
+    TokenElevation,
+    TokenHasRestrictions,
+    TokenAccessInformation,
+    TokenVirtualizationAllowed,
+    TokenVirtualizationEnabled,
+    TokenIntegrityLevel,
+    TokenUIAccess,
+    TokenMandatoryPolicy,
+    TokenLogonSid,
+    TokenIsAppContainer,
+    TokenCapabilities,
+    TokenAppContainerSid,
+    TokenAppContainerNumber,
+    TokenUserClaimAttributes,
+    TokenDeviceClaimAttributes,
+    TokenRestrictedUserClaimAttributes,
+    TokenRestrictedDeviceClaimAttributes,
+    TokenDeviceGroups,
+    TokenRestrictedDeviceGroups,
+    TokenSecurityAttributes,
+    TokenIsRestricted,
+    TokenProcessTrustLevel,
+    TokenPrivateNameSpace,
+    TokenSingletonAttributes,
+    TokenBnoIsolation,
+    TokenChildProcessFlags,
+    TokenIsLessPrivilegedAppContainer,
+    TokenIsSandboxed,
+    TokenIsAppSilo,
+    TokenLoggingInformation,
+    TokenLearningMode,
+    TokenIsSystemManagedAdmin,
+    TokenIsInstaller,
+    TokenHasTamperProtection,
+    TokenAppIdentitySid,
+    TokenAppInstanceSid,
+    TokenAppSuiteSid,
+    TokenEntitlements,
+    TokenAgentId,
+    MaxTokenInfoClass // MaxTokenInfoClass should always be the last enum
+} TOKEN_INFORMATION_CLASS, *PTOKEN_INFORMATION_CLASS;
 struct _PRIVILEGE_SET;
 using PPRIVILEGE_SET = struct _PRIVILEGE_SET *;
 struct _GENERIC_MAPPING;
@@ -562,8 +621,8 @@ using LPPAINTSTRUCT = struct tagPAINTSTRUCT *;
 struct HWINSTA__;
 using HWINSTA = struct HWINSTA__ *;
 struct tagPOINT {
-  LONG x;
-  LONG y;
+    LONG x;
+    LONG y;
 };
 using POINT = struct tagPOINT;
 struct tagSIZE;
@@ -758,21 +817,67 @@ struct PEB
 
 typedef struct _IO_STATUS_BLOCK {
     union {
-        NTSTATUS Status;
-        void * Pointer;
+    NTSTATUS Status;
+    void * Pointer;
     };
     unsigned long long Information;
 } IO_STATUS_BLOCK;
 
 struct TEB {
     PVOID Reserved1[12];
-    PEB  * ProcessEnvironmentBlock;
+    PEB * ProcessEnvironmentBlock;
     PVOID Reserved2[399];
-    BYTE  Reserved3[1952];
+    BYTE Reserved3[1952];
     PVOID TlsSlots[64];
-    BYTE  Reserved4[8];
+    BYTE Reserved4[8];
     PVOID Reserved5[26];
     PVOID ReservedForOle;
     PVOID Reserved6[4];
     PVOID TlsExpansionSlots;
 };
+
+typedef PVOID PSID;
+typedef struct _SID_AND_ATTRIBUTES {
+    PSID Sid;
+    DWORD Attributes;
+} SID_AND_ATTRIBUTES, *PSID_AND_ATTRIBUTES;
+typedef struct _TOKEN_USER {
+    SID_AND_ATTRIBUTES User;
+} TOKEN_USER, *PTOKEN_USER;
+typedef struct _TOKEN_PRIMARY_GROUP {
+    PSID PrimaryGroup;
+} TOKEN_PRIMARY_GROUP, *PTOKEN_PRIMARY_GROUP;
+typedef struct _ACL
+{
+    UCHAR AclRevision;
+    UCHAR Sbz1;
+    USHORT AclSize;
+    USHORT AceCount;
+    USHORT Sbz2;
+} ACL;
+typedef ACL *PACL;
+typedef struct _ACE_HEADER {
+    BYTE AceType;
+    BYTE AceFlags;
+    WORD AceSize;
+} ACE_HEADER;
+typedef ACE_HEADER *PACE_HEADER;
+typedef struct _ACCESS_ALLOWED_ACE {
+    ACE_HEADER Header;
+    ACCESS_MASK Mask;
+    DWORD SidStart;
+} ACCESS_ALLOWED_ACE;
+
+typedef ACCESS_ALLOWED_ACE *PACCESS_ALLOWED_ACE;
+typedef USHORT SECURITY_DESCRIPTOR_CONTROL;
+typedef struct _SECURITY_DESCRIPTOR
+{
+    UCHAR Revision;
+    UCHAR Sbz1;
+    SECURITY_DESCRIPTOR_CONTROL Control;
+    PSID Owner;
+    PSID Group;
+    PACL Sacl;
+    PACL Dacl;
+} SECURITY_DESCRIPTOR;
+typedef struct _SECURITY_DESCRIPTOR *PISECURITY_DESCRIPTOR;

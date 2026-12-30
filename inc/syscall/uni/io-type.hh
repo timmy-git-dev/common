@@ -139,11 +139,11 @@ namespace cmn::syscall::uni::io
         NONE    = 0,
 
         /// The object can be read from.
-        READ    = 1 << 0,
+        READ    = 1 << 2,
         /// The object can be written to.
         WRITE   = 1 << 1,
         /// The object can be executed.
-        EXECUTE = 1 << 2,
+        EXECUTE = 1 << 0,
 
         /// Combined READ and WRITE bits.
         READ_WRITE         = READ  | WRITE,
