@@ -124,7 +124,7 @@ i32 main(const i32, const c08**)
 {
     PRINT(cwd   ());
     PRINT(create());
-    // PRINT(query ());
+    PRINT(query ());
     PRINT(remove());
 
     return 0;
