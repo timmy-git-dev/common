@@ -87,7 +87,6 @@ bool create()
         .others = cmn::syscall::uni::io::Permission::READ_WRITE_EXECUTE
     };
 
-    PRINT(buffer);
     cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Create> _result = cmn::syscall::uni::io::file::create(buffer, _length, _permissions);
 
     bool _success = _result.status.code == cmn::syscall::uni::io::file::Create::SUCCESS;
