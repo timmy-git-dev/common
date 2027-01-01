@@ -1,5 +1,6 @@
 #include "mem/copy.hh"
 #include "syscall/uni/io.hh"
+
 #include "syscall/uni/io-error.hh"
 #include "syscall/uni/io-type.hh"
 #include "type/cast.hh"
@@ -28,7 +29,7 @@ namespace cmn::syscall::uni::io
         #if CMN_SYS_OS_LIN
 
             // Obtain the cwd length or errno.
-            i64 _status = lin::getcwd(pathBuffer, 1024);
+            i64 _status = lin::getcwd(pathBuffer, 4096);
 
             b08 _success = u64(_status) < -4095ul;
             if (!_success)
@@ -300,9 +301,6 @@ namespace cmn::syscall::uni::io
 
     namespace file
     {
-        /// Creates and opens a file at a given path, and returns the handle.
-        /// Overwrites the file if one already exists.
-        /// Upon error, a null handle is returned.
         error::Result<Handle, Create> create(const c08 * _path, const s64 _length, const Permissions _permissions)
         {
             Handle _handle = 0;
@@ -467,26 +465,12 @@ namespace cmn::syscall::uni::io
                     return 8 + static_cast<u32>(_sid[1]) * 4;
                 };
 
-                auto _permissionMask = [](Permission _permission) -> ACCESS_MASK
+                auto _permission_mask = [](Permission _permission) -> ACCESS_MASK
                 {
-                    ACCESS_MASK _mask = SYNCHRONIZE;
-
-                    if (_permission & READ)
-                    {
-                        _mask |= FILE_READ_DATA;
-                    }
-
-                    if (_permission & WRITE)
-                    {
-                        _mask |= FILE_WRITE_DATA | FILE_APPEND_DATA;
-                    }
-
-                    if (_permission & EXECUTE)
-                    {
-                        _mask |= FILE_EXECUTE;
-                    }
-
-                    return _mask;
+                    return SYNCHRONIZE
+                        | (-(b08)(_permission & READ)    & FILE_READ_DATA)
+                        | (-(b08)(_permission & WRITE)   & (FILE_WRITE_DATA | FILE_APPEND_DATA))
+                        | (-(b08)(_permission & EXECUTE) & FILE_EXECUTE);
                 };
 
                 // Construct the ACL manually.
@@ -533,9 +517,9 @@ namespace cmn::syscall::uni::io
                     return true;
                 };
 
-                if (!_addAce(_userSid, _permissionMask(_permissions.owner)) ||
-                    !_addAce(_groupSid, _permissionMask(_permissions.group)) ||
-                    !_addAce(_everyoneSid, _permissionMask(_permissions.others)))
+                if (!_addAce(_userSid, _permission_mask(_permissions.owner)) ||
+                    !_addAce(_groupSid, _permission_mask(_permissions.group)) ||
+                    !_addAce(_everyoneSid, _permission_mask(_permissions.others)))
                 {
                     _error = Create(STATUS_BUFFER_TOO_SMALL);
                     return { _handle, _error };
@@ -566,7 +550,7 @@ namespace cmn::syscall::uni::io
                 _status = win::NtCreateFile
                 (
                     &_file,
-                    _permissionMask(_permissions.owner),
+                    _permission_mask(_permissions.owner),
                     &_attributes,
                     &_ioStatus,
                     nullptr,
@@ -591,8 +575,7 @@ namespace cmn::syscall::uni::io
 
             return { _handle, _error };
         }
-        /// Removes a file at a given path.
-        error::Result<void  , Remove > remove (const c08 * _path, const s64 _length)
+        error::Result<void, Remove> remove(const c08 * _path, const s64 _length)
         {
             Remove _error = Remove::SUCCESS;
 
@@ -654,11 +637,150 @@ namespace cmn::syscall::uni::io
 
             return { _error };
         }
-        /// Opens a file at a given path, and returns the handle.
-        /// Upon error, a null handle is returned.
-        error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
-        /// Closes a file from a given handle.
-        error::Result<void  , Close  > close  (const Handle _file);
+        error::Result<Handle, Open> open(const c08 * _path, const s64 _length, const Permission _permission)
+        {
+            Handle _handle = 0;
+            Open   _error  = Open::SUCCESS;
+
+            #if CMN_SYS_OS_LIN
+
+                // Convert the path to a posix-based path with a null-terminator.
+                mem::copy(pathBuffer, _path, _length);
+                pathBuffer[_length] = '\0';
+
+                // Convert the specified permissions into posix permissions. Note that although O_PATH exists on linux, because it does not
+                // on mac, O_RDONLY is the "minimum" permission available, and thus, file descriptors cannot be obtained without opening.
+                const int _perm =
+                    (_permission & (~EXECUTE)) == READ_WRITE ? O_RDWR   :
+                    (_permission & (~EXECUTE)) == WRITE      ? O_WRONLY :
+                                                               O_RDONLY;
+
+                // Attempt to open the file if it exists and the permissions are acceptable.
+                i64 _status = lin::openat(-1, pathBuffer, _perm | O_CLOEXEC, 0);
+
+                b08 _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Open(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _status;
+
+            #elif CMN_SYS_OS_MAC
+
+                // Convert the path to a posix-based path with a null-terminator.
+                mem::copy(pathBuffer, _path, _length);
+                pathBuffer[_length] = '\0';
+
+                // Convert the specified permissions into posix permissions, note that the execute flag is not taken
+                // into account as each OS varies widely in how they handle execution permissions for open handles.
+                const int _perm =
+                    (_permission & (~EXECUTE)) == READ_WRITE ? O_RDWR   :
+                    (_permission & (~EXECUTE)) == WRITE      ? O_WRONLY :
+                                                               O_RDONLY;
+
+                // Obtain the cwd length or errno.
+                i64 _status = mac::openat(-1, user_addr_t(pathBuffer), _perm | O_CLOEXEC, 0);
+
+                b08 _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Open(-_status);
+                    return { _handle, _error };
+                }
+
+                _handle = _status;
+
+            #elif CMN_SYS_OS_WIN
+
+                auto _permission_mask = [](Permission _permission) -> ACCESS_MASK
+                {
+                    return SYNCHRONIZE
+                        | (-(b08)(_permission & READ)    & FILE_READ_DATA)
+                        | (-(b08)(_permission & WRITE)   & (FILE_WRITE_DATA | FILE_APPEND_DATA))
+                        | (-(b08)(_permission & EXECUTE) & FILE_EXECUTE);
+                };
+
+                UNICODE_STRING    _name       = syscall::util::path::to_native(_path, _length);
+                OBJECT_ATTRIBUTES _attributes =
+                {
+                    .Length                   = sizeof(OBJECT_ATTRIBUTES),
+                    .RootDirectory            = nullptr,
+                    .ObjectName               = &_name,
+                    .Attributes               = OBJ_CASE_INSENSITIVE,
+                    .SecurityDescriptor       = nullptr,
+                    .SecurityQualityOfService = nullptr
+                };
+
+                IO_STATUS_BLOCK _ioStatus = { };
+                HANDLE          _file     = nullptr;
+
+                NTSTATUS _status = win::NtOpenFile
+                (
+                    &_file,
+                    _permission_mask(_permission),
+                    &_attributes,
+                    &_ioStatus,
+                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE
+                );
+
+                bool _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Open(_status);
+                    return { _handle, _error };
+                }
+
+                _handle = Handle(_file);
+
+            #endif
+
+            return { _handle, _error };
+        }
+        error::Result<void, Close> close(const Handle _file)
+        {
+            Close _error = Close::SUCCESS;
+
+            #if CMN_SYS_OS_LIN
+
+                i64 _status = lin::close(_file);
+
+                b08 _success = u64(_status) < -4095ul;
+                if (!_success)
+                {
+                    _error = Close(-_status);
+                    return { _error };
+                }
+
+            #elif CMN_SYS_OS_MAC
+
+                i64 _status = mac::sys_close(_file);
+
+                b08 _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Close(-_status);
+                    return { _error };
+                }
+
+            #elif CMN_SYS_OS_WIN
+
+                HANDLE   _handle = HANDLE(_file);
+                NTSTATUS _status = win::NtClose(_handle);
+
+                bool _success = _status >= 0;
+                if (!_success)
+                {
+                    _error = Close(_status);
+                    return { _error };
+                }
+
+            #endif
+
+            return { _error };
+        }
 
         /// Copies up to a specified amount of bytes from the _file starting from _offset, and returns the amount of copied bytes.
         /// Upon error, a length of 0 is returned and _outputBuffer is untouched.

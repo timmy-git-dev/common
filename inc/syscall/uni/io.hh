@@ -22,7 +22,7 @@ namespace cmn::syscall::uni::io
         cmn::error::Result<void  , Remove > remove (const c08 * _path, const s64 _length);
         /// Opens a file at a given path, and returns the handle.
         /// Upon error, a null handle is returned.
-        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length);
+        cmn::error::Result<Handle, Open   > open   (const c08 * _path, const s64 _length, const Permission  _permission );
         /// Closes a file from a given handle.
         cmn::error::Result<void  , Close  > close  (const Handle _file);
 

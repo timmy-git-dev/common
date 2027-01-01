@@ -166,7 +166,7 @@ namespace cmn::syscall::uni::io
         };
         enum class Open : error::Code
         {
-            NONE = 0,
+            SUCCESS = 0,
 
             #if CMN_SYS_OS_LIN
 
@@ -178,7 +178,7 @@ namespace cmn::syscall::uni::io
         };
         enum class Close : error::Code
         {
-            NONE = 0,
+            SUCCESS = 0,
 
             #if CMN_SYS_OS_LIN
 

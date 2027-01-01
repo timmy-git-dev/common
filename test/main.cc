@@ -10,7 +10,7 @@ c08 buffer[4096];
 bool cwd()
 {
     cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _invalid = cmn::syscall::uni::io::cwd(buffer, 0   );
-    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _correct = cmn::syscall::uni::io::cwd(buffer, 1024);
+    cmn::error::Result<s64, cmn::syscall::uni::io::Cwd> _correct = cmn::syscall::uni::io::cwd(buffer, 4096);
 
     bool _success =
         _invalid.status.code == cmn::syscall::uni::io::Cwd::SHORT_CAPACITY && _invalid.value != 0 &&
@@ -26,7 +26,7 @@ bool cwd()
 }
 bool query()
 {
-    s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 4096).value;
     cmn::error::Result<cmn::syscall::uni::io::Info, cmn::syscall::uni::io::Query> _dir  = cmn::syscall::uni::io::query(buffer, _length);
 
     const c08 _TEMP[] = "/bin/file.txt";
@@ -72,9 +72,9 @@ bool query()
 
     return _success;
 }
-bool create()
+bool file_create()
 {
-    s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 4096).value;
 
     const c08 _TEMP[] = "/bin/file.txt";
     cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
@@ -99,9 +99,9 @@ bool create()
 
     return _success;
 }
-bool remove()
+bool file_remove()
 {
-    s64 _length = cmn::syscall::uni::io::cwd(buffer, 1024).value;
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 4096).value;
 
     const c08 _TEMP[] = "/bin/file.txt";
     cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
@@ -118,13 +118,62 @@ bool remove()
 
     return _success;
 }
+cmn::syscall::uni::io::Handle file_open()
+{
+    s64 _length = cmn::syscall::uni::io::cwd(buffer, 4096).value;
+
+    const c08 _TEMP[] = "/bin/file.txt";
+    cmn::mem::copy(buffer + _length, _TEMP, sizeof(_TEMP));
+    _length += sizeof(_TEMP) - 1;
+
+    cmn::error::Result<cmn::syscall::uni::io::Handle, cmn::syscall::uni::io::file::Open> _result = cmn::syscall::uni::io::file::open(buffer, _length, cmn::syscall::uni::io::READ_WRITE);
+
+    PRINT
+    (
+        u32(_result.status.code),
+        _result.value
+    );
+
+    return _result.value;
+}
+bool file_close(cmn::syscall::uni::io::Handle _handle)
+{
+    cmn::error::Result<void, cmn::syscall::uni::io::file::Close> _result = cmn::syscall::uni::io::file::close(_handle);
+
+    bool _success = _result.status.code == cmn::syscall::uni::io::file::Close::SUCCESS;
+
+    PRINT
+    (
+        u32(_result.status.code)
+    );
+
+    return _success;
+}
 
 i32 main(const i32, const c08**)
 {
-    PRINT(cwd   ());
-    PRINT(create());
-    PRINT(query ());
-    PRINT(remove());
+    bool _cwd                           = cwd        ();
+    bool _fileCreate                    = file_create();
+    bool _query                         = query      ();
+    cmn::syscall::uni::io::Handle _file = file_open();
+    bool _fileOpen                      = _file != 0;
+    bool _fileClose                     = file_close(_file);
+    bool _fileRemove                    = file_remove();
 
-    return 0;
+    PRINT(_cwd       );
+    PRINT(_fileCreate);
+    PRINT(_query     );
+    PRINT(_fileOpen  );
+    PRINT(_fileClose );
+    PRINT(_fileRemove);
+
+    return 6 -
+    (
+        _cwd +
+        _fileCreate +
+        _query +
+        _fileOpen +
+        _fileClose +
+        _fileRemove
+    );
 }

@@ -151,6 +151,7 @@ namespace cmn::syscall::uni::io
         READ_EXECUTE       = READ  |         EXECUTE,
         /// Combined WRITE and EXECUTE bits.
         WRITE_EXECUTE      =         WRITE | EXECUTE,
+
         /// Combined READ, WRITE and EXECUTE bits.
         READ_WRITE_EXECUTE = READ  | WRITE | EXECUTE,
     };

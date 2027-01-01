@@ -1,8 +1,9 @@
-- Add comments to what each (uni) function does.
-- Ensure all headers have #pragma once.
-- Probably de-capitalize file naming scheme?
-
-
+- Implement the remaining io funcs.
+- Clean up the fucs so that they return values through parameters instead and use return value for error handling.
+- Fix comments in io.cc to ensure they actually follow their implementation.
+- Add proper error codes for each io function.
+- Fix utf helpers.
+- Fix path helpers.
 
 
 
